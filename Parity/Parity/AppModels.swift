@@ -191,7 +191,6 @@ struct CPUInfo: Codable, Equatable {
     var cores: Int?
     var threads: Int?
     var speed: Double?
-    var flags: String?
 }
 
 struct Baseboard: Codable, Equatable {
@@ -266,9 +265,9 @@ struct ArrayCapacity: Codable, Equatable {
 }
 
 struct DiskCapacity: Codable, Equatable {
-    var total: Double?
-    var used: Double?
-    var free: Double?
+    @LenientDouble var total: Double? = nil
+    @LenientDouble var used: Double? = nil
+    @LenientDouble var free: Double? = nil
 }
 
 struct Disk: Codable, Equatable, Identifiable {
@@ -276,13 +275,13 @@ struct Disk: Codable, Equatable, Identifiable {
     var name: String
     var size: FlexibleString?
     var status: String?
-    var temp: Double?
+    @LenientDouble var temp: Double? = nil
     var device: String?
     var fsType: String?
     var type: String?
-    var fsSize: Double?
-    var fsFree: Double?
-    var fsUsed: Double?
+    @LenientDouble var fsSize: Double? = nil
+    @LenientDouble var fsFree: Double? = nil
+    @LenientDouble var fsUsed: Double? = nil
 }
 
 struct DockerInfo: Codable, Equatable {
@@ -319,7 +318,24 @@ struct DockerPort: Codable, Equatable {
 }
 
 struct VMsResponse: Decodable {
-    var vms: [VMNode]
+    var machines: [VirtualMachine]
+
+    private enum CodingKeys: String, CodingKey { case vms }
+    private struct DomainList: Decodable {
+        var domain: [VirtualMachine]?
+        var domains: [VirtualMachine]?
+    }
+
+    /// The Unraid API returns `vms { domain: [...] }`; older builds returned a list of `{ domain }` nodes.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        if let nodes = try? container.decode([VMNode].self, forKey: .vms) {
+            machines = nodes.map(\.domain)
+        } else {
+            let list = try container.decodeIfPresent(DomainList.self, forKey: .vms)
+            machines = list?.domain ?? list?.domains ?? []
+        }
+    }
 }
 
 struct VMNode: Codable, Equatable {
@@ -372,9 +388,9 @@ struct UnraidNotification: Codable, Equatable, Identifiable {
 struct Share: Codable, Equatable, Identifiable {
     var id: String { name }
     var name: String
-    var size: Double?
-    var used: Double?
-    var free: Double?
+    @LenientDouble var size: Double? = nil
+    @LenientDouble var used: Double? = nil
+    @LenientDouble var free: Double? = nil
     var comment: String?
 }
 
@@ -416,5 +432,39 @@ enum FlexibleString: Codable, Equatable, CustomStringConvertible {
         case .number(let value):
             try container.encode(value)
         }
+    }
+}
+
+/// Unraid serialises big numbers (capacity, sizes) as strings on some versions and as numbers on others.
+@propertyWrapper
+struct LenientDouble: Codable, Equatable {
+    var wrappedValue: Double?
+
+    init(wrappedValue: Double?) {
+        self.wrappedValue = wrappedValue
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        if container.decodeNil() {
+            wrappedValue = nil
+        } else if let number = try? container.decode(Double.self) {
+            wrappedValue = number
+        } else if let string = try? container.decode(String.self) {
+            wrappedValue = Double(string.trimmingCharacters(in: .whitespaces))
+        } else {
+            wrappedValue = nil
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(wrappedValue)
+    }
+}
+
+extension KeyedDecodingContainer {
+    func decode(_ type: LenientDouble.Type, forKey key: Key) throws -> LenientDouble {
+        try decodeIfPresent(type, forKey: key) ?? LenientDouble(wrappedValue: nil)
     }
 }

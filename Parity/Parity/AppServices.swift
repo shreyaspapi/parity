@@ -302,7 +302,7 @@ final class GraphQLService {
             credentials: requiredCredentials(),
             responseType: VMsResponse.self
         )
-        return response.vms.map(\.domain)
+        return response.machines
     }
 
     func notifications(
@@ -514,7 +514,7 @@ final class DemoDataService {
             info: SystemInfo(
                 time: ISO8601DateFormatter().string(from: Date()),
                 os: OSInfo(platform: "linux", distro: "Unraid OS", release: "7.2.0", uptime: .number(23 * 86_400 + 4 * 3_600 + 720), hostname: "tower", kernel: "6.12.24-Unraid"),
-                cpu: CPUInfo(manufacturer: "Intel", brand: "Intel Core i5-13500", cores: 14, threads: 20, speed: 2.5, flags: nil),
+                cpu: CPUInfo(manufacturer: "Intel", brand: "Intel Core i5-13500", cores: 14, threads: 20, speed: 2.5),
                 baseboard: Baseboard(manufacturer: "ASRock", model: "B760M Pro RS", version: "1.0", memMax: 192, memSlots: 4),
                 devices: Devices(network: [NetworkInterface(iface: "eth0", model: "I226-V", vendor: "Intel", mac: "a8:a1:59:00:00:01", virtual: false, speed: "2500 Mb/s", dhcp: false)]),
                 versions: Versions(core: CoreVersions(unraid: "7.2.0", api: "4.25.0", kernel: "6.12.24-Unraid"))
