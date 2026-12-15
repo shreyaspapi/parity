@@ -50,6 +50,17 @@ Command-line build:
 xcodebuild -project "Parity/Parity.xcodeproj" -scheme "Parity" -destination "generic/platform=iOS" build
 ```
 
+## Android
+
+The native Android app is in [`Android/`](Android/README.md). It has the same features as the iOS app: login, demo mode, dashboard, array control, Docker, VMs, alerts, search, multiple servers and 15 languages.
+
+```sh
+cd Android
+./gradlew :app:assembleDebug :app:lintDebug :app:testDebugUnitTest
+```
+
+It needs JDK 17 and Android SDK 36. API keys are encrypted with the Android Keystore. CI runs from `.github/workflows/android.yml`. See [`Android/README.md`](Android/README.md) for how to run it, sign releases and regenerate strings.
+
 ## Connecting to Unraid
 
 On your Unraid server, create an API key:
@@ -102,7 +113,7 @@ This path is intended for App Store review and for quickly exploring the app UI.
 
 ## Localization
 
-Localized strings live in `Parity/Parity/Localizable.xcstrings`.
+Localized strings live in `Parity/Parity/Localizable.xcstrings`. The Android `strings.xml` files are generated from it by `Android/scripts/generate_strings.py`.
 
 Supported languages:
 
@@ -124,6 +135,6 @@ Supported languages:
 
 ## Notes
 
-- Credentials are stored in Keychain.
+- Credentials are stored in Keychain on iOS and are Keystore-encrypted on Android.
 - Non-secret settings are stored in UserDefaults.
 - Local HTTP/LAN connections are supported for Unraid deployments that do not use public TLS.
