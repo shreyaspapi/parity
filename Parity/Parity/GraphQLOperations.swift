@@ -97,6 +97,9 @@ enum GraphQLOperations {
           device
           fsType
           type
+          fsSize
+          fsFree
+          fsUsed
         }
         caches {
           name
@@ -106,6 +109,9 @@ enum GraphQLOperations {
           device
           fsType
           type
+          fsSize
+          fsFree
+          fsUsed
         }
         boot {
           name

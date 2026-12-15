@@ -1,16 +1,17 @@
 # Parity
 
-Parity is a native SwiftUI iOS app for monitoring and managing Unraid servers from iPhone and iPad.
+Parity is a native app for monitoring and managing Unraid servers: SwiftUI on iPhone and iPad, Kotlin and Jetpack Compose on Android.
 
-The current app lives in `Parity/Parity`. The previous Expo/React Native app has been preserved in `old-expo` for reference during the migration.
+The iOS app lives in `Parity/`. The Android app lives in `Android/`. Both talk to the Unraid GraphQL API directly; there is no backend.
 
 ## Features
 
 - Native SwiftUI app using MVVM-style view models and service layers.
 - Unraid GraphQL login with API key authentication.
 - Support for HTTP, trusted HTTPS, and opt-in self-signed HTTPS certificates.
-- Dashboard with system, performance, array, share, and array-control entry points.
-- Docker and VM lists with search, refresh, and start/stop controls.
+- Dashboard with array capacity, CPU, memory and temperature trends, running containers and system details.
+- Array detail with disks, cache and pools, shares, disk health and temperatures, and array start/stop.
+- Docker and VM lists with start, stop and restart, plus a global search.
 - Notifications with unread/archive and importance filters.
 - Multi-server storage with API keys stored in Keychain.
 - Demo mode for App Store review and local exploration without a server.
@@ -24,13 +25,13 @@ Parity/
   Parity.xcodeproj      Native SwiftUI Xcode project
   Parity/               SwiftUI app source, assets, localization, GraphQL docs
 
-old-expo/               Legacy Expo app kept for migration reference
+Android/                Native Android app (Kotlin, Jetpack Compose)
+store/                  App Store listing copy, screenshots and artwork
 ```
 
 ## Requirements
 
-- Xcode 26.2 or newer
-- iOS 26.2 SDK
+- Xcode 26 or newer (iOS 17 minimum deployment target)
 - An Unraid server with the Unraid API available
 - An API key created on the server
 
@@ -120,10 +121,6 @@ Supported languages:
 - Turkish
 - Arabic
 - Swedish
-
-## Legacy Expo App
-
-The original Expo implementation is in `old-expo`. It remains useful for comparing feature parity, GraphQL query behavior, UI copy, and localization keys while the SwiftUI app continues to evolve.
 
 ## Notes
 

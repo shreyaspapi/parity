@@ -1,0 +1,6 @@
+version: 1
+# Dev bundle ID so an xtool install doesn't replace the App Store build on the phone.
+bundleID: com.spapinwar.parity.dev
+product: Parity
+infoPath: xtool-Info.plist
+iconPath: Parity/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
