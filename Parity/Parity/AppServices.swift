@@ -538,10 +538,10 @@ final class DemoDataService {
             container("nextcloud", "lscr.io/linuxserver/nextcloud:latest", running: true, "Up 12 days"),
             container("home-assistant", "ghcr.io/home-assistant/home-assistant:stable", running: true, "Up 3 days"),
             container("sonarr", "lscr.io/linuxserver/sonarr:latest", running: true, "Up 3 days"),
+            container("tautulli", "lscr.io/linuxserver/tautulli:latest", running: false, "Exited (0) 2 hours ago"),
             container("radarr", "lscr.io/linuxserver/radarr:latest", running: true, "Up 3 days"),
             container("adguard-home", "adguard/adguardhome:latest", running: true, "Up 12 days"),
             container("nginx-proxy-manager", "jc21/nginx-proxy-manager:latest", running: true, "Up 12 days"),
-            container("tautulli", "lscr.io/linuxserver/tautulli:latest", running: false, "Exited (0) 2 hours ago"),
             container("duplicati", "lscr.io/linuxserver/duplicati:latest", running: false, "Exited (0) 6 hours ago"),
         ]
     }

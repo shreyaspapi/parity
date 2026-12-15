@@ -373,3 +373,61 @@ struct RunningSummary: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+// MARK: - Grouped cards for wide layouts
+
+/// An inset-grouped style section for layouts that place several sections side by side.
+struct CardSection<Content: View>: View {
+    var title: String?
+    @ViewBuilder var content: Content
+
+    init(title: String? = nil, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let title {
+                Text(title)
+                    .font(.headline)
+                    .padding(.leading, 16)
+            }
+            VStack(spacing: 0) { content }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 26))
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+    }
+}
+
+/// Rows with list-style padding and inset separators, for use inside ``CardSection``.
+struct CardRows<Data: RandomAccessCollection, ID: Hashable, Row: View>: View {
+    let data: Data
+    let id: KeyPath<Data.Element, ID>
+    let row: (Data.Element) -> Row
+
+    init(_ data: Data, id: KeyPath<Data.Element, ID>, @ViewBuilder row: @escaping (Data.Element) -> Row) {
+        self.data = data
+        self.id = id
+        self.row = row
+    }
+
+    var body: some View {
+        let items = Array(data)
+        ForEach(Array(items.enumerated()), id: \.offset) { index, element in
+            row(element)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 11)
+            if index < items.count - 1 {
+                Divider().padding(.leading, 16)
+            }
+        }
+    }
+}
+
+extension CardRows where Data.Element: Identifiable, ID == Data.Element.ID {
+    init(_ data: Data, @ViewBuilder row: @escaping (Data.Element) -> Row) {
+        self.init(data, id: \.id, row: row)
+    }
+}

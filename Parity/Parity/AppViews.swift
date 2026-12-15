@@ -144,6 +144,7 @@ struct MainTabView: View {
 struct DashboardView: View {
     let container: AppContainer
     @Environment(LocalizationService.self) private var localization
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var viewModel: DashboardViewModel
 
     init(container: AppContainer) {
@@ -160,6 +161,26 @@ struct DashboardView: View {
         @Bindable var viewModel = viewModel
 
         NavigationStack {
+            Group {
+                if horizontalSizeClass == .regular, let dashboard = viewModel.dashboard {
+                    wideLayout(dashboard)
+                } else {
+                    compactList
+                }
+            }
+            .navigationTitle(localization.text("dashboard.title"))
+            .refreshable { await viewModel.load() }
+            .task(id: container.preferences.settings.pollingInterval) {
+                await runAutoRefresh(preferences: container.preferences) {
+                    await viewModel.load()
+                }
+            }
+        }
+    }
+
+    // MARK: Compact (iPhone) layout
+
+    private var compactList: some View {
             List {
                 if container.session.isDemoMode {
                     DemoBanner(message: localization.text("dashboard.demoModeSubtext"))
@@ -191,30 +212,8 @@ struct DashboardView: View {
                     if let array = dashboard.array {
                         if let capacity = array.capacity?.kilobytes, let total = capacity.total, total > 0 {
                             Section(localization.text("dashboard.storage")) {
-                                VStack(alignment: .leading, spacing: 10) {
-                                    HStack(alignment: .firstTextBaseline) {
-                                        Text(UnraidFormat.size(kilobytes: capacity.used) ?? "0")
-                                            .font(.system(.title2, design: .rounded).weight(.bold))
-                                        Text("\(localization.text("dashboard.of")) \(UnraidFormat.size(kilobytes: total) ?? "-")")
-                                            .font(.subheadline)
-                                            .foregroundStyle(.secondary)
-                                        Spacer()
-                                        Text(UnraidFormat.percent((capacity.used ?? 0) / total * 100))
-                                            .font(.subheadline.weight(.semibold))
-                                            .monospacedDigit()
-                                    }
-                                    CapacityBar(fraction: (capacity.used ?? 0) / total)
-                                    HStack {
-                                        Text("\(localization.text("dashboard.free")): \(UnraidFormat.size(kilobytes: capacity.free) ?? "-")")
-                                        Spacer()
-                                        if let disks = array.capacity?.disks?.total {
-                                            Text("\(Int(disks)) \(localization.text("dashboard.arrayDisks"))")
-                                        }
-                                    }
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                }
-                                .padding(.vertical, 4)
+                                storageSummary(capacity: capacity, total: total, array: array)
+                                    .padding(.vertical, 4)
                             }
                         }
 
@@ -246,32 +245,16 @@ struct DashboardView: View {
 
                     if let info = dashboard.info {
                         Section(localization.text("dashboard.systemOverview")) {
-                            MetricRow(title: localization.text("dashboard.processor"), value: info.cpu?.brand ?? "-")
-                            if let board = [info.baseboard?.manufacturer, info.baseboard?.model].compactMap({ $0 }).joined(separator: " ").nilIfEmpty {
-                                MetricRow(title: localization.text("dashboard.motherboard"), value: board)
-                            }
-                            if let total = UnraidFormat.number(dashboard.metrics?.memory?.total) {
-                                MetricRow(title: localization.text("dashboard.totalRam"), value: UnraidFormat.size(total))
-                            }
-                            MetricRow(title: localization.text("native.hostname"), value: info.os?.hostname ?? "-")
-                            MetricRow(title: localization.text("native.unraid"), value: info.versions?.core?.unraid ?? "-")
-                            if let uptime = UnraidFormat.uptime(info.os?.uptime) {
-                                MetricRow(title: localization.text("dashboard.uptime"), value: uptime)
+                            ForEach(systemRows(info, metrics: dashboard.metrics), id: \.title) { row in
+                                MetricRow(title: row.title, value: row.value)
                             }
                         }
                     }
 
                     if let array = dashboard.array {
                         Section(localization.text("dashboard.arrayControl")) {
-                            Button(localization.text("dashboard.start")) {
-                                Task { await viewModel.setArrayStarted(true) }
-                            }
-                            .disabled(container.session.isDemoMode || array.state?.localizedCaseInsensitiveCompare("STARTED") == .orderedSame)
-
-                            Button(localization.text("dashboard.stop"), role: .destructive) {
-                                Task { await viewModel.setArrayStarted(false) }
-                            }
-                            .disabled(container.session.isDemoMode || array.state?.localizedCaseInsensitiveCompare("STOPPED") == .orderedSame)
+                            arrayStartButton(array)
+                            arrayStopButton(array)
                         }
                     }
 
@@ -285,14 +268,163 @@ struct DashboardView: View {
                     ErrorBanner(message: message)
                 }
             }
-            .navigationTitle(localization.text("dashboard.title"))
-            .refreshable { await viewModel.load() }
-            .task(id: container.preferences.settings.pollingInterval) {
-                await runAutoRefresh(preferences: container.preferences) {
-                    await viewModel.load()
+    }
+
+    // MARK: Regular (iPad, unfolded) layout
+
+    private func wideLayout(_ dashboard: DashboardData) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                if container.session.isDemoMode {
+                    DemoBanner(message: localization.text("dashboard.demoModeSubtext"))
+                        .padding(14)
+                        .background(.background.secondary, in: .rect(cornerRadius: 20))
+                }
+
+                CardSection {
+                    serverHeader(dashboard)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
+                }
+
+                HStack(alignment: .top, spacing: 20) {
+                    CardSection(title: localization.text("dashboard.performanceTrends")) {
+                        HStack(spacing: 8) {
+                            UsageGaugeCard(
+                                title: localization.text("dashboard.cpu"),
+                                fraction: (dashboard.metrics?.cpu?.percentTotal ?? 0) / 100,
+                                detail: cpuDetail(dashboard.info?.cpu),
+                                tint: usageTint((dashboard.metrics?.cpu?.percentTotal ?? 0) / 100)
+                            )
+                            Divider()
+                            UsageGaugeCard(
+                                title: localization.text("dashboard.ram"),
+                                fraction: (dashboard.metrics?.memory?.percentTotal ?? 0) / 100,
+                                detail: memoryDetail(dashboard.metrics?.memory),
+                                tint: usageTint((dashboard.metrics?.memory?.percentTotal ?? 0) / 100)
+                            )
+                        }
+                        .padding(12)
+                    }
+
+                    if let array = dashboard.array, let capacity = array.capacity?.kilobytes, let total = capacity.total, total > 0 {
+                        CardSection(title: localization.text("dashboard.storage")) {
+                            storageSummary(capacity: capacity, total: total, array: array)
+                                .padding(16)
+                                .frame(maxHeight: .infinity, alignment: .center)
+                        }
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+
+                HStack(alignment: .top, spacing: 20) {
+                    VStack(spacing: 20) {
+                        if let disks = dashboard.array?.disks, !disks.isEmpty {
+                            CardSection(title: localization.text("dashboard.arrayDisks")) {
+                                CardRows(disks) { DiskRow(disk: $0, localization: localization) }
+                            }
+                        }
+                        let pools = (dashboard.array?.caches ?? []) + (dashboard.array?.boot.map { [$0] } ?? [])
+                        if !pools.isEmpty {
+                            CardSection(title: localization.text("dashboard.cacheDrives")) {
+                                CardRows(pools) { DiskRow(disk: $0, localization: localization) }
+                            }
+                        }
+                    }
+
+                    VStack(spacing: 20) {
+                        if let shares = dashboard.shares, !shares.isEmpty {
+                            CardSection(title: localization.text("dashboard.shares")) {
+                                CardRows(shares) { ShareRow(share: $0, localization: localization) }
+                            }
+                        }
+                        if let info = dashboard.info {
+                            CardSection(title: localization.text("dashboard.systemOverview")) {
+                                CardRows(systemRows(info, metrics: dashboard.metrics), id: \.title) { MetricRow(title: $0.title, value: $0.value) }
+                            }
+                        }
+                        if let array = dashboard.array {
+                            CardSection(title: localization.text("dashboard.arrayControl")) {
+                                HStack(spacing: 12) {
+                                    arrayStartButton(array)
+                                        .frame(maxWidth: .infinity)
+                                    arrayStopButton(array)
+                                        .frame(maxWidth: .infinity)
+                                }
+                                .buttonStyle(.bordered)
+                                .controlSize(.large)
+                                .padding(12)
+                            }
+                        }
+                    }
+                }
+
+                if let message = viewModel.errorMessage {
+                    ErrorBanner(message: message)
                 }
             }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 24)
         }
+        .background(Color(uiColor: .systemGroupedBackground))
+    }
+
+    // MARK: Shared pieces
+
+    private func storageSummary(capacity: DiskCapacity, total: Double, array: ArrayInfo) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(UnraidFormat.size(kilobytes: capacity.used) ?? "0")
+                    .font(.system(.title2, design: .rounded).weight(.bold))
+                Text("\(localization.text("dashboard.of")) \(UnraidFormat.size(kilobytes: total) ?? "-")")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text(UnraidFormat.percent((capacity.used ?? 0) / total * 100))
+                    .font(.subheadline.weight(.semibold))
+                    .monospacedDigit()
+            }
+            CapacityBar(fraction: (capacity.used ?? 0) / total)
+            HStack {
+                Text("\(localization.text("dashboard.free")): \(UnraidFormat.size(kilobytes: capacity.free) ?? "-")")
+                Spacer()
+                if let disks = array.capacity?.disks?.total {
+                    Text("\(Int(disks)) \(localization.text("dashboard.arrayDisks"))")
+                }
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
+    }
+
+    private func systemRows(_ info: SystemInfo, metrics: Metrics?) -> [(title: String, value: String)] {
+        var rows: [(title: String, value: String)] = [(localization.text("dashboard.processor"), info.cpu?.brand ?? "-")]
+        if let board = [info.baseboard?.manufacturer, info.baseboard?.model].compactMap({ $0 }).joined(separator: " ").nilIfEmpty {
+            rows.append((localization.text("dashboard.motherboard"), board))
+        }
+        if let total = UnraidFormat.number(metrics?.memory?.total) {
+            rows.append((localization.text("dashboard.totalRam"), UnraidFormat.size(total)))
+        }
+        rows.append((localization.text("native.hostname"), info.os?.hostname ?? "-"))
+        rows.append((localization.text("native.unraid"), info.versions?.core?.unraid ?? "-"))
+        if let uptime = UnraidFormat.uptime(info.os?.uptime) {
+            rows.append((localization.text("dashboard.uptime"), uptime))
+        }
+        return rows
+    }
+
+    private func arrayStartButton(_ array: ArrayInfo) -> some View {
+        Button(localization.text("dashboard.start")) {
+            Task { await viewModel.setArrayStarted(true) }
+        }
+        .disabled(container.session.isDemoMode || array.state?.localizedCaseInsensitiveCompare("STARTED") == .orderedSame)
+    }
+
+    private func arrayStopButton(_ array: ArrayInfo) -> some View {
+        Button(localization.text("dashboard.stop"), role: .destructive) {
+            Task { await viewModel.setArrayStarted(false) }
+        }
+        .disabled(container.session.isDemoMode || array.state?.localizedCaseInsensitiveCompare("STOPPED") == .orderedSame)
     }
 
     private func serverHeader(_ dashboard: DashboardData) -> some View {
