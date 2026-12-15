@@ -608,7 +608,7 @@ struct AppLogo: View {
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: size * 0.225, style: .continuous))
-        .shadow(color: .blue.opacity(0.35), radius: 24, y: 8)
+        .shadow(color: .orange.opacity(0.25), radius: 24, y: 8)
         .accessibilityHidden(true)
     }
 }
