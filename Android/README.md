@@ -1,6 +1,6 @@
 # Parity for Android
 
-Native Android client for Unraid servers, written in Kotlin with Jetpack Compose and Material 3. It is a port of the SwiftUI app in `../Parity` and replaces the old Expo app in `../old-expo`.
+Native Android client for Unraid servers, written in Kotlin with Jetpack Compose and Material 3. It is a port of the SwiftUI app in `../Parity`, and replaces the earlier Expo app.
 
 - Package `com.spapinwar.parity`, version 1.1.0 (4), minSdk 26, target/compile SDK 36
 - No analytics and no data collection. API keys are encrypted with an AES-GCM key held in the Android Keystore. Settings are kept in DataStore, and backups are disabled.
