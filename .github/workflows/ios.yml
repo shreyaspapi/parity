@@ -1,0 +1,205 @@
+# iOS app (Parity/Parity.xcodeproj) -> App Store Connect / TestFlight
+#
+# - Push / PR touching Parity/**: unsigned compile check, no secrets needed.
+# - Actions > iOS > Run workflow (or a tag like ios-v1.1.0): archive, sign, upload.
+#
+# Signing follows the same approach as the Trainy release workflow (same Apple team):
+# archive unsigned, ad-hoc sign, then export with Apple cloud signing using the
+# App Store Connect API key. Apple holds the distribution certificate; nothing is stored here.
+#
+# Secrets: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (base64 of AuthKey_XXXX.p8, or the raw PEM).
+# The key needs the Admin role (cloud signing is Admin-only).
+
+name: iOS
+
+on:
+  push:
+    branches: [main]
+    paths: ["Parity/**", ".github/workflows/ios.yml"]
+    tags: ["ios-v*"]
+  pull_request:
+    paths: ["Parity/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload to App Store Connect (untick to only build, sign and check)
+        type: boolean
+        default: true
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
+permissions:
+  contents: read
+
+env:
+  TEAM_ID: FYS9RNAGTV
+  PROJECT: Parity/Parity.xcodeproj
+  SCHEME: Parity
+  # Build number = run number + offset. Raise it if App Store Connect already has a higher build.
+  BUILD_NUMBER_OFFSET: 10
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      RELEASE: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/ios-v') }}
+      UPLOAD: ${{ (github.event_name == 'workflow_dispatch' && inputs.upload) || startsWith(github.ref, 'refs/tags/ios-v') }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check Xcode and version
+        run: |
+          if [[ ! -d "$DEVELOPER_DIR" ]]; then
+            echo "::error::$DEVELOPER_DIR is not on this runner image. Installed:"; ls -d /Applications/Xcode*.app; exit 1
+          fi
+          xcodebuild -version
+          version=$(xcodebuild -showBuildSettings -project "$PROJECT" -scheme "$SCHEME" -configuration Release 2>/dev/null \
+            | awk -F' = ' '/ MARKETING_VERSION = /{print $2; exit}')
+          build=$(( GITHUB_RUN_NUMBER + BUILD_NUMBER_OFFSET ))
+          if [[ "$GITHUB_REF_TYPE" == tag && "${GITHUB_REF_NAME#ios-v}" != "$version" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match MARKETING_VERSION $version"; exit 1
+          fi
+          { echo "MARKETING_VERSION=$version"; echo "BUILD_NUMBER=$build"
+            echo "OUT=$RUNNER_TEMP/out"; echo "WORK=$RUNNER_TEMP/work"; } >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/out/logs" "$RUNNER_TEMP/work"
+          echo "### Parity $version ($build)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Compile check (unsigned)
+        if: env.RELEASE != 'true'
+        run: |
+          if ! xcodebuild build -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
+              -destination 'generic/platform=iOS' -derivedDataPath "$WORK/DerivedData" \
+              -skipPackagePluginValidation -skipMacroValidation \
+              CODE_SIGNING_ALLOWED=NO > "$OUT/logs/build.log" 2>&1; then
+            grep -E "error:" "$OUT/logs/build.log" | head -50 || true
+            tail -n 60 "$OUT/logs/build.log"; echo "::error::Build failed"; exit 1
+          fi
+          grep -E "warning:" "$OUT/logs/build.log" | sort -u | head -30 || true
+          tail -n 3 "$OUT/logs/build.log"
+
+      - name: Check secrets
+        if: env.RELEASE == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          missing=()
+          [[ -n "$ASC_KEY_ID" ]] || missing+=(ASC_KEY_ID)
+          [[ -n "$ASC_ISSUER_ID" ]] || missing+=(ASC_ISSUER_ID)
+          [[ -n "$ASC_KEY_P8" ]] || missing+=(ASC_KEY_P8)
+          (( ${#missing[@]} == 0 )) || { echo "::error::Missing repository secrets: ${missing[*]}"; exit 1; }
+
+      - name: Archive (unsigned)
+        if: env.RELEASE == 'true'
+        run: |
+          archive="$WORK/Parity.xcarchive"
+          echo "ARCHIVE=$archive" >> "$GITHUB_ENV"
+          if ! xcodebuild archive -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
+              -destination 'generic/platform=iOS' -archivePath "$archive" \
+              -derivedDataPath "$WORK/DerivedData" \
+              -skipPackagePluginValidation -skipMacroValidation \
+              DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGNING_ALLOWED=NO \
+              CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+              > "$OUT/logs/archive.log" 2>&1; then
+            grep -E "error:|\*\* ARCHIVE FAILED" "$OUT/logs/archive.log" | head -50 || true
+            tail -n 100 "$OUT/logs/archive.log"; echo "::error::xcodebuild archive failed"; exit 1
+          fi
+          tail -n 3 "$OUT/logs/archive.log"
+          app_path=$(/usr/libexec/PlistBuddy -c "Print :ApplicationProperties:ApplicationPath" "$archive/Info.plist")
+          app="$archive/Products/$app_path"
+          # Export keeps the archived signature's entitlements; sign ad-hoc so export has a signature to replace.
+          while IFS= read -r -d '' code; do codesign --force --sign - --timestamp=none "$code"; done \
+            < <(find "$app" -depth -mindepth 1 \( -name '*.framework' -o -name '*.dylib' \) -print0)
+          codesign --force --sign - --timestamp=none "$app"
+          codesign --verify --deep --strict "$app"
+
+      - name: Write the App Store Connect key
+        if: env.RELEASE == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          umask 077
+          key_dir="$RUNNER_TEMP/asc-key"; key_file="$key_dir/AuthKey_$ASC_KEY_ID.p8"
+          mkdir -p "$key_dir"
+          if [[ "$ASC_KEY_P8" == *"-----BEGIN"* ]]; then printf '%s\n' "$ASC_KEY_P8" > "$key_file"
+          else printf '%s' "$ASC_KEY_P8" | tr -d ' \r\n' | base64 --decode > "$key_file"; fi
+          grep -q -- "-----BEGIN PRIVATE KEY-----" "$key_file" || { echo "::error::ASC_KEY_P8 is not a .p8 key"; exit 1; }
+          { echo "ASC_KEY_DIR=$key_dir"; echo "ASC_KEY_PATH=$key_file"; } >> "$GITHUB_ENV"
+
+      - name: Export with cloud signing
+        if: env.RELEASE == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          export_dir="$WORK/export"
+          if ! xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportPath "$export_dir" \
+              -exportOptionsPlist Parity/ExportOptions.plist -allowProvisioningUpdates \
+              -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" \
+              -authenticationKeyIssuerID "$ASC_ISSUER_ID" > "$OUT/logs/export.log" 2>&1; then
+            cat "$OUT/logs/export.log"
+            grep -q "Cloud signing permission error" "$OUT/logs/export.log" \
+              && echo "::error::The API key may not cloud sign. Give it the Admin role."
+            echo "::error::xcodebuild -exportArchive failed"; exit 1
+          fi
+          ipa=$(find "$export_dir" -maxdepth 1 -name '*.ipa' | head -n 1)
+          [[ -n "$ipa" ]] || { echo "::error::Export finished without an .ipa"; exit 1; }
+          final="$OUT/Parity-$MARKETING_VERSION-$BUILD_NUMBER.ipa"
+          cp "$ipa" "$final"
+          echo "IPA=$final" >> "$GITHUB_ENV"
+          payload="$WORK/ipa"; ditto -x -k "$final" "$payload"
+          app=$(find "$payload/Payload" -maxdepth 1 -name '*.app' | head -n 1)
+          codesign --verify --deep --strict "$app"
+          codesign -dvv "$app" 2>&1 | grep -E "^(Identifier|Authority|TeamIdentifier)="
+          plutil -extract CFBundleShortVersionString raw "$app/Info.plist"
+          plutil -extract CFBundleVersion raw "$app/Info.plist"
+
+      - name: Upload to App Store Connect
+        if: env.UPLOAD == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          if ! API_PRIVATE_KEYS_DIR="$ASC_KEY_DIR" xcrun altool --upload-app -f "$IPA" -t ios \
+              --api-key "$ASC_KEY_ID" --api-issuer "$ASC_ISSUER_ID" > "$OUT/logs/upload.log" 2>&1; then
+            cat "$OUT/logs/upload.log"; echo "::error::Upload to App Store Connect failed"; exit 1
+          fi
+          cat "$OUT/logs/upload.log"
+          echo "Uploaded $MARKETING_VERSION ($BUILD_NUMBER) to App Store Connect." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove the App Store Connect key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/asc-key"
+
+      # Console output masks secrets, files don't: xcodebuild writes key/issuer IDs into its logs.
+      - name: Redact logs and collect dSYMs
+        if: always()
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          [[ -d "${OUT:-}" ]] || exit 0
+          for value in "$ASC_KEY_ID" "$ASC_ISSUER_ID"; do
+            [[ -n "$value" ]] || continue
+            grep -rlIF -e "$value" "$OUT" | while IFS= read -r file; do
+              VALUE="$value" perl -pi -e 's/\Q$ENV{VALUE}\E/***/g' "$file"; done || true
+          done
+          [[ -d "${ARCHIVE:-}/dSYMs" ]] && ditto -c -k --keepParent "$ARCHIVE/dSYMs" "$OUT/dSYMs.zip" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-${{ github.run_number }}
+          path: ${{ runner.temp }}/out
+          if-no-files-found: ignore
+          retention-days: 14

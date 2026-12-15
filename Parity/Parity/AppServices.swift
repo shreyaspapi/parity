@@ -1,4 +1,6 @@
-import Apollo
+#if canImport(Apollo)
+import Apollo // Kept for generated-operation adoption; requests currently use URLSession.
+#endif
 import Foundation
 import Observation
 import Security
@@ -460,62 +462,115 @@ enum GraphQLClientError: LocalizedError {
     }
 }
 
+/// Sample server shown in demo mode (App Review, screenshots, trying the app without a server).
+/// Sizes are in KiB, as the Unraid API reports them.
 final class DemoDataService {
+    private static let tb8 = 7_814_026_532.0   // 8 TB disk, KiB
+    private static let tb12 = 11_718_885_324.0 // 12 TB disk, KiB
+    private static let tb18 = 17_578_328_012.0 // 18 TB disk, KiB
+    private static let tb2 = 1_953_514_552.0   // 2 TB NVMe, KiB
+
+    private static func disk(_ name: String, _ size: Double, used: Double, temp: Double?, device: String, type: String, fs: String? = "xfs") -> Disk {
+        Disk(
+            name: name, size: .number(size), status: "DISK_OK", temp: temp, device: device,
+            fsType: fs, type: type,
+            fsSize: fs == nil ? nil : size, fsFree: fs == nil ? nil : size * (1 - used), fsUsed: fs == nil ? nil : size * used
+        )
+    }
+
     var dashboard: DashboardData {
-        DashboardData(
+        let dataDisks = [
+            Self.disk("disk1", Self.tb12, used: 0.86, temp: 34, device: "sdc", type: "DATA"),
+            Self.disk("disk2", Self.tb12, used: 0.79, temp: 35, device: "sdd", type: "DATA"),
+            Self.disk("disk3", Self.tb8, used: 0.71, temp: 37, device: "sde", type: "DATA"),
+            Self.disk("disk4", Self.tb8, used: 0.64, temp: 46, device: "sdf", type: "DATA"),
+            Self.disk("disk5", Self.tb8, used: 0.22, temp: 33, device: "sdg", type: "DATA"),
+        ]
+        let parity = Self.disk("parity", Self.tb18, used: 0, temp: 36, device: "sdb", type: "PARITY", fs: nil)
+        let total = dataDisks.compactMap(\.fsSize).reduce(0, +)
+        let used = dataDisks.compactMap(\.fsUsed).reduce(0, +)
+
+        return DashboardData(
             info: SystemInfo(
                 time: ISO8601DateFormatter().string(from: Date()),
-                os: OSInfo(platform: "linux", distro: "Unraid", release: "Demo", uptime: .number(245_000), hostname: "demo-tower", kernel: "demo"),
-                cpu: CPUInfo(manufacturer: "Intel", brand: "Demo Xeon", cores: 8, threads: 16, speed: 3.2, flags: nil),
-                baseboard: Baseboard(manufacturer: "Parity", model: "Demo Board", version: "1.0", memMax: 128, memSlots: 4),
-                devices: Devices(network: [NetworkInterface(iface: "eth0", model: "Demo NIC", vendor: "Parity", mac: "00:00:00:00:00:00", virtual: false, speed: "10Gbps", dhcp: true)]),
-                versions: Versions(core: CoreVersions(unraid: "7.0-demo", api: "demo", kernel: "demo"))
+                os: OSInfo(platform: "linux", distro: "Unraid OS", release: "7.2.0", uptime: .number(23 * 86_400 + 4 * 3_600 + 720), hostname: "tower", kernel: "6.12.24-Unraid"),
+                cpu: CPUInfo(manufacturer: "Intel", brand: "Intel Core i5-13500", cores: 14, threads: 20, speed: 2.5, flags: nil),
+                baseboard: Baseboard(manufacturer: "ASRock", model: "B760M Pro RS", version: "1.0", memMax: 192, memSlots: 4),
+                devices: Devices(network: [NetworkInterface(iface: "eth0", model: "I226-V", vendor: "Intel", mac: "a8:a1:59:00:00:01", virtual: false, speed: "2500 Mb/s", dhcp: false)]),
+                versions: Versions(core: CoreVersions(unraid: "7.2.0", api: "4.25.0", kernel: "6.12.24-Unraid"))
             ),
             metrics: Metrics(
-                cpu: CPUMetrics(percentTotal: 37, cpus: nil),
-                memory: MemoryMetrics(total: .number(68_719_476_736), used: .number(28_319_476_736), free: .number(40_400_000_000), available: .number(40_400_000_000), percentTotal: 42)
+                cpu: CPUMetrics(percentTotal: 23, cpus: nil),
+                memory: MemoryMetrics(total: .number(68_719_476_736), used: .number(26_113_401_159), free: .number(42_606_075_577), available: .number(42_606_075_577), percentTotal: 38)
             ),
             array: ArrayInfo(
                 state: "STARTED",
-                capacity: ArrayCapacity(kilobytes: DiskCapacity(total: 24, used: 14, free: 10), disks: DiskCapacity(total: 6, used: 4, free: 2)),
-                disks: [
-                    Disk(name: "disk1", size: .string("8 TB"), status: "active", temp: 34, device: "sdb", fsType: "xfs", type: "data"),
-                    Disk(name: "disk2", size: .string("8 TB"), status: "active", temp: 35, device: "sdc", fsType: "xfs", type: "data")
-                ],
-                caches: [Disk(name: "cache", size: .string("2 TB"), status: "active", temp: 31, device: "nvme0n1", fsType: "btrfs", type: "cache")],
-                boot: Disk(name: "flash", size: .string("32 GB"), status: "active", temp: nil, device: "usb", fsType: "vfat", type: "boot")
+                capacity: ArrayCapacity(
+                    kilobytes: DiskCapacity(total: total, used: used, free: total - used),
+                    disks: DiskCapacity(total: Double(dataDisks.count + 1), used: Double(dataDisks.count + 1), free: 0)
+                ),
+                disks: [parity] + dataDisks,
+                caches: [Self.disk("cache", Self.tb2, used: 0.41, temp: 42, device: "nvme0n1", type: "CACHE", fs: "btrfs")],
+                boot: Disk(name: "flash", size: .number(31_266_648), status: "DISK_OK", temp: nil, device: "sda", fsType: "vfat", type: "FLASH", fsSize: 31_266_648, fsFree: 30_118_400, fsUsed: 1_148_248)
             ),
             docker: DockerInfo(containers: dockerContainers),
-            shares: [Share(name: "Media", size: 8, used: 5, free: 3, comment: "Demo media share")],
-            vars: Vars(name: "Parity Demo", version: "1.0"),
-            registration: Registration(type: "Trial", state: "Active")
+            shares: [
+                Share(name: "media", size: nil, used: 26_400_000_000, free: 9_870_000_000, comment: "Movies, TV and music"),
+                Share(name: "photos", size: nil, used: 2_150_000_000, free: 9_870_000_000, comment: "Immich library"),
+                Share(name: "backups", size: nil, used: 1_320_000_000, free: 9_870_000_000, comment: "Duplicati and Time Machine"),
+                Share(name: "appdata", size: nil, used: 412_000_000, free: 1_152_000_000, comment: "Container data"),
+                Share(name: "domains", size: nil, used: 268_000_000, free: 1_152_000_000, comment: "VM disks"),
+                Share(name: "isos", size: nil, used: 54_000_000, free: 9_870_000_000, comment: "Install images"),
+            ],
+            vars: Vars(name: "Tower", version: "7.2.0"),
+            registration: Registration(type: "Pro", state: "VALID")
         )
     }
 
     var dockerContainers: [DockerContainer] {
-        [
-            DockerContainer(id: "demo-plex", names: ["plex"], image: "plexinc/pms-docker", state: "running", status: "Up 4 hours", autoStart: true, ports: nil, created: .number(Date().timeIntervalSince1970)),
-            DockerContainer(id: "demo-backup", names: ["backup"], image: "restic/restic", state: "exited", status: "Exited", autoStart: false, ports: nil, created: .number(Date().timeIntervalSince1970))
+        let created = FlexibleString.number(Date().timeIntervalSince1970 - 40 * 86_400)
+        func container(_ name: String, _ image: String, running: Bool, _ status: String) -> DockerContainer {
+            DockerContainer(id: "demo-\(name)", names: ["/\(name)"], image: image, state: running ? "RUNNING" : "EXITED", status: status, autoStart: running, ports: nil, created: created)
+        }
+        return [
+            container("plex", "plexinc/pms-docker:latest", running: true, "Up 12 days"),
+            container("immich", "ghcr.io/immich-app/immich-server:release", running: true, "Up 12 days"),
+            container("nextcloud", "lscr.io/linuxserver/nextcloud:latest", running: true, "Up 12 days"),
+            container("home-assistant", "ghcr.io/home-assistant/home-assistant:stable", running: true, "Up 3 days"),
+            container("sonarr", "lscr.io/linuxserver/sonarr:latest", running: true, "Up 3 days"),
+            container("radarr", "lscr.io/linuxserver/radarr:latest", running: true, "Up 3 days"),
+            container("adguard-home", "adguard/adguardhome:latest", running: true, "Up 12 days"),
+            container("nginx-proxy-manager", "jc21/nginx-proxy-manager:latest", running: true, "Up 12 days"),
+            container("tautulli", "lscr.io/linuxserver/tautulli:latest", running: false, "Exited (0) 2 hours ago"),
+            container("duplicati", "lscr.io/linuxserver/duplicati:latest", running: false, "Exited (0) 6 hours ago"),
         ]
     }
 
     var virtualMachines: [VirtualMachine] {
         [
-            VirtualMachine(id: "vm-home-assistant", name: "Home Assistant", state: "running"),
-            VirtualMachine(id: "vm-ubuntu", name: "Ubuntu Lab", state: "shutoff")
+            VirtualMachine(id: "5f3c9a1e-0b2d-4c8e-9a71-2d6e1f0c3b11", name: "Home Assistant OS", state: "RUNNING"),
+            VirtualMachine(id: "8a2d4e6f-1c3b-4d5e-8f70-9a1b2c3d4e52", name: "Ubuntu Server 24.04", state: "RUNNING"),
+            VirtualMachine(id: "c1e2d3f4-5a6b-4c7d-8e9f-0a1b2c3d4e63", name: "Windows 11", state: "SHUTOFF"),
+            VirtualMachine(id: "d4c3b2a1-6f5e-4d7c-9b8a-1f2e3d4c5b74", name: "pfSense Lab", state: "SHUTOFF"),
         ]
     }
 
     var notifications: NotificationPayload {
-        NotificationPayload(
+        func note(_ id: String, _ title: String, _ subject: String, _ description: String, _ importance: String, _ type: String, _ time: String) -> UnraidNotification {
+            UnraidNotification(id: id, title: title, subject: subject, description: description, importance: importance, type: type, link: nil, timestamp: nil, formattedTimestamp: time)
+        }
+        return NotificationPayload(
             overview: NotificationOverview(
-                unread: NotificationCounts(info: 2, warning: 1, alert: 0, total: 3),
+                unread: NotificationCounts(info: 2, warning: 1, alert: 1, total: 4),
                 archive: NotificationCounts(info: 12, warning: 2, alert: 1, total: 15)
             ),
             list: [
-                UnraidNotification(id: "demo-note-1", title: "Parity Demo", subject: "Notice [UNRAID] - array health report [PASS]", description: "All demo disks are online.", importance: "INFO", type: "UNREAD", link: nil, timestamp: nil, formattedTimestamp: "Just now"),
-                UnraidNotification(id: "demo-note-2", title: "Docker Update", subject: "Warning [DOCKER] - container update available", description: "A demo container has an update available.", importance: "WARNING", type: "UNREAD", link: nil, timestamp: nil, formattedTimestamp: "5 minutes ago"),
-                UnraidNotification(id: "demo-note-3", title: "Previous Alert", subject: "Alert [ARRAY] - disk temperature [OK]", description: "Archived demo alert for reviewer navigation.", importance: "ALERT", type: "ARCHIVE", link: nil, timestamp: nil, formattedTimestamp: "Yesterday")
+                note("demo-note-1", "Disk 4 temperature", "Warning [TOWER] - disk4 temperature 46 C", "WDC WD80EFZZ (sdf) is running warm. Check airflow around the drive cage.", "WARNING", "UNREAD", "12 min ago"),
+                note("demo-note-2", "Parity check finished", "Notice [TOWER] - parity check finished (0 errors)", "Duration: 14 hr 22 min. Average speed: 231.4 MB/s.", "INFO", "UNREAD", "2 hr ago"),
+                note("demo-note-3", "Docker updates", "Notice [TOWER] - docker updates available", "Updates are available for immich and nextcloud.", "INFO", "UNREAD", "Today, 09:12"),
+                note("demo-note-4", "UPS on battery", "Alert [TOWER] - ups on battery power", "Power was restored after 38 seconds. Battery at 97%.", "ALERT", "UNREAD", "Yesterday"),
+                note("demo-note-5", "Array health report", "Notice [TOWER] - array health report [PASS]", "Array has 6 disks, all with no errors.", "INFO", "ARCHIVE", "Mon"),
+                note("demo-note-6", "Disk 2 SMART", "Alert [TOWER] - disk2 reallocated sectors [OK]", "Reallocated sector count returned to normal.", "ALERT", "ARCHIVE", "Last week"),
             ]
         )
     }
@@ -544,7 +599,7 @@ final class LocalizationService {
     }
 
     func text(_ key: String) -> String {
-        String(localized: String.LocalizationValue(key), bundle: .main, locale: Locale(identifier: locale.rawValue))
+        String(localized: String.LocalizationValue(key), bundle: .parityStrings, locale: Locale(identifier: locale.rawValue))
     }
 
     private static func bestDeviceLocale() -> AppLocale {
@@ -562,5 +617,17 @@ final class LocalizationService {
             }
         }
         return .en
+    }
+}
+
+extension Bundle {
+    /// Bundle holding Localizable.xcstrings: the app bundle in Xcode builds,
+    /// the SwiftPM resource bundle in xtool (SwiftPM) builds.
+    static var parityStrings: Bundle {
+        #if SWIFT_PACKAGE
+        return .module
+        #else
+        return .main
+        #endif
     }
 }

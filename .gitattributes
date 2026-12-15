@@ -1,0 +1,2 @@
+# Shell scripts run inside WSL/macOS; keep LF even with core.autocrlf.
+*.sh text eol=lf

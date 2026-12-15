@@ -166,26 +166,102 @@ struct DashboardView: View {
                 }
 
                 if let dashboard = viewModel.dashboard {
-                    if let info = dashboard.info {
-                        Section(localization.text("dashboard.systemOverview")) {
-                            MetricRow(title: localization.text("dashboard.processor"), value: info.cpu?.brand ?? "-")
-                            MetricRow(title: localization.text("native.hostname"), value: info.os?.hostname ?? "-")
-                            MetricRow(title: localization.text("native.unraid"), value: info.versions?.core?.unraid ?? "-")
-                        }
+                    Section {
+                        serverHeader(dashboard)
                     }
 
                     Section(localization.text("dashboard.performanceTrends")) {
-                        MetricRow(title: localization.text("dashboard.cpuUsage"), value: percent(viewModel.dashboard?.metrics?.cpu?.percentTotal))
-                        MetricRow(title: localization.text("dashboard.memoryUsage"), value: percent(viewModel.dashboard?.metrics?.memory?.percentTotal))
+                        HStack(spacing: 8) {
+                            UsageGaugeCard(
+                                title: localization.text("dashboard.cpu"),
+                                fraction: (dashboard.metrics?.cpu?.percentTotal ?? 0) / 100,
+                                detail: cpuDetail(dashboard.info?.cpu),
+                                tint: usageTint((dashboard.metrics?.cpu?.percentTotal ?? 0) / 100)
+                            )
+                            Divider()
+                            UsageGaugeCard(
+                                title: localization.text("dashboard.ram"),
+                                fraction: (dashboard.metrics?.memory?.percentTotal ?? 0) / 100,
+                                detail: memoryDetail(dashboard.metrics?.memory),
+                                tint: usageTint((dashboard.metrics?.memory?.percentTotal ?? 0) / 100)
+                            )
+                        }
                     }
 
                     if let array = dashboard.array {
-                        Section(localization.text("dashboard.arrayStatus")) {
-                            MetricRow(title: localization.text("dashboard.status"), value: array.state ?? "-")
-                            MetricRow(title: localization.text("dashboard.arrayDisks"), value: "\(array.disks?.count ?? 0)")
-                            MetricRow(title: localization.text("dashboard.cacheDrives"), value: "\(array.caches?.count ?? 0)")
+                        if let capacity = array.capacity?.kilobytes, let total = capacity.total, total > 0 {
+                            Section(localization.text("dashboard.storage")) {
+                                VStack(alignment: .leading, spacing: 10) {
+                                    HStack(alignment: .firstTextBaseline) {
+                                        Text(UnraidFormat.size(kilobytes: capacity.used) ?? "0")
+                                            .font(.system(.title2, design: .rounded).weight(.bold))
+                                        Text("\(localization.text("dashboard.of")) \(UnraidFormat.size(kilobytes: total) ?? "-")")
+                                            .font(.subheadline)
+                                            .foregroundStyle(.secondary)
+                                        Spacer()
+                                        Text(UnraidFormat.percent((capacity.used ?? 0) / total * 100))
+                                            .font(.subheadline.weight(.semibold))
+                                            .monospacedDigit()
+                                    }
+                                    CapacityBar(fraction: (capacity.used ?? 0) / total)
+                                    HStack {
+                                        Text("\(localization.text("dashboard.free")): \(UnraidFormat.size(kilobytes: capacity.free) ?? "-")")
+                                        Spacer()
+                                        if let disks = array.capacity?.disks?.total {
+                                            Text("\(Int(disks)) \(localization.text("dashboard.arrayDisks"))")
+                                        }
+                                    }
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                }
+                                .padding(.vertical, 4)
+                            }
                         }
 
+                        if let disks = array.disks, !disks.isEmpty {
+                            Section(localization.text("dashboard.arrayDisks")) {
+                                ForEach(disks) { disk in
+                                    DiskRow(disk: disk, localization: localization)
+                                }
+                            }
+                        }
+
+                        let pools = (array.caches ?? []) + (array.boot.map { [$0] } ?? [])
+                        if !pools.isEmpty {
+                            Section(localization.text("dashboard.cacheDrives")) {
+                                ForEach(pools) { disk in
+                                    DiskRow(disk: disk, localization: localization)
+                                }
+                            }
+                        }
+                    }
+
+                    if let shares = dashboard.shares, !shares.isEmpty {
+                        Section(localization.text("dashboard.shares")) {
+                            ForEach(shares) { share in
+                                ShareRow(share: share, localization: localization)
+                            }
+                        }
+                    }
+
+                    if let info = dashboard.info {
+                        Section(localization.text("dashboard.systemOverview")) {
+                            MetricRow(title: localization.text("dashboard.processor"), value: info.cpu?.brand ?? "-")
+                            if let board = [info.baseboard?.manufacturer, info.baseboard?.model].compactMap({ $0 }).joined(separator: " ").nilIfEmpty {
+                                MetricRow(title: localization.text("dashboard.motherboard"), value: board)
+                            }
+                            if let total = UnraidFormat.number(dashboard.metrics?.memory?.total) {
+                                MetricRow(title: localization.text("dashboard.totalRam"), value: UnraidFormat.size(total))
+                            }
+                            MetricRow(title: localization.text("native.hostname"), value: info.os?.hostname ?? "-")
+                            MetricRow(title: localization.text("native.unraid"), value: info.versions?.core?.unraid ?? "-")
+                            if let uptime = UnraidFormat.uptime(info.os?.uptime) {
+                                MetricRow(title: localization.text("dashboard.uptime"), value: uptime)
+                            }
+                        }
+                    }
+
+                    if let array = dashboard.array {
                         Section(localization.text("dashboard.arrayControl")) {
                             Button(localization.text("dashboard.start")) {
                                 Task { await viewModel.setArrayStarted(true) }
@@ -199,13 +275,6 @@ struct DashboardView: View {
                         }
                     }
 
-                    if let shares = dashboard.shares, !shares.isEmpty {
-                        Section(localization.text("dashboard.shares")) {
-                            ForEach(shares) { share in
-                                MetricRow(title: share.name, value: share.comment ?? "-")
-                            }
-                        }
-                    }
                 } else if viewModel.isLoading {
                     LoadingStateView(message: localization.text("loadingMessages.systemInfo"))
                 } else {
@@ -226,10 +295,53 @@ struct DashboardView: View {
         }
     }
 
-    private func percent(_ value: Double?) -> String {
-        guard let value else { return "-" }
-        return "\(Int(value.rounded()))%"
+    private func serverHeader(_ dashboard: DashboardData) -> some View {
+        let state = dashboard.array?.state ?? ""
+        let started = state.localizedCaseInsensitiveCompare("STARTED") == .orderedSame
+        let name = dashboard.vars?.name ?? dashboard.info?.os?.hostname ?? container.session.activeServerName ?? "Unraid"
+        let details = [
+            dashboard.info?.versions?.core?.unraid.map { "\(localization.text("native.unraid")) \($0)" },
+            UnraidFormat.uptime(dashboard.info?.os?.uptime).map { "\(localization.text("dashboard.uptime")) \($0)" },
+        ].compactMap { $0 }
+
+        return HStack(spacing: 14) {
+            IconTile(systemImage: "server.rack", tint: .blue, size: 52)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(name)
+                    .font(.title3.weight(.bold))
+                    .lineLimit(1)
+                Text(details.joined(separator: " · "))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
+            Spacer(minLength: 8)
+            if !state.isEmpty {
+                StatusPill(text: state.capitalized, isActive: started)
+            }
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
     }
+
+    private func cpuDetail(_ cpu: CPUInfo?) -> String? {
+        guard let cpu else { return nil }
+        switch (cpu.cores, cpu.threads) {
+        case let (cores?, threads?): return "\(cores)C / \(threads)T"
+        case let (cores?, nil): return "\(cores)C"
+        default: return nil
+        }
+    }
+
+    private func memoryDetail(_ memory: MemoryMetrics?) -> String? {
+        guard let total = UnraidFormat.number(memory?.total), total > 0 else { return nil }
+        let used = UnraidFormat.number(memory?.used) ?? total * (memory?.percentTotal ?? 0) / 100
+        return "\(UnraidFormat.size(used)) \(localization.text("dashboard.of")) \(UnraidFormat.size(total))"
+    }
+}
+
+private extension String {
+    var nilIfEmpty: String? { isEmpty ? nil : self }
 }
 
 struct DockerView: View {
@@ -255,28 +367,36 @@ struct DockerView: View {
                     ContentUnavailableView(localization.text("docker.noContainers"), systemImage: "shippingbox")
                 }
 
-                ForEach(viewModel.filteredContainers) { container in
-                    HStack {
-                        VStack(alignment: .leading) {
-                            Text(container.displayName)
-                                .font(.headline)
-                            Text(container.image ?? container.status ?? "-")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        StatusPill(text: container.state ?? "-", isActive: container.isRunning)
+                if !viewModel.containers.isEmpty, viewModel.searchText.isEmpty {
+                    Section {
+                        RunningSummary(
+                            runningTitle: localization.text("docker.running"),
+                            running: viewModel.containers.filter(\.isRunning).count,
+                            stoppedTitle: localization.text("docker.stopped"),
+                            stopped: viewModel.containers.filter { !$0.isRunning }.count
+                        )
                     }
-                    .swipeActions {
-                        if !self.container.session.isDemoMode {
-                            Button(localization.text("docker.start")) {
-                                Task { await viewModel.setRunning(true, container: container) }
-                            }
-                            .tint(.green)
+                }
 
-                            Button(localization.text("docker.stop"), role: .destructive) {
-                                Task { await viewModel.setRunning(false, container: container) }
+                Section {
+                    ForEach(viewModel.filteredContainers) { item in
+                        ServiceRow(
+                            name: item.displayName,
+                            subtitle: item.image,
+                            detail: item.status,
+                            systemImage: "shippingbox.fill",
+                            isRunning: item.isRunning,
+                            stateText: localization.text(item.isRunning ? "docker.running" : "docker.stopped"),
+                            startLabel: localization.text("docker.start"),
+                            stopLabel: localization.text("docker.stop")
+                        ) { start in
+                            setRunning(start, item)
+                        }
+                        .swipeActions {
+                            Button(localization.text(item.isRunning ? "docker.stop" : "docker.start"), role: item.isRunning ? .destructive : nil) {
+                                setRunning(!item.isRunning, item)
                             }
+                            .tint(item.isRunning ? .red : .green)
                         }
                     }
                 }
@@ -297,6 +417,14 @@ struct DockerView: View {
                     await viewModel.load()
                 }
             }
+        }
+    }
+
+    private func setRunning(_ running: Bool, _ item: DockerContainer) {
+        if container.session.isDemoMode {
+            viewModel.actionMessage = localization.text("native.demoDockerDisabled")
+        } else {
+            Task { await viewModel.setRunning(running, container: item) }
         }
     }
 }
@@ -324,28 +452,36 @@ struct VMsView: View {
                     ContentUnavailableView(localization.text("vms.noVMs"), systemImage: "desktopcomputer")
                 }
 
-                ForEach(viewModel.filteredVMs) { vm in
-                    HStack {
-                        VStack(alignment: .leading) {
-                            Text(vm.name)
-                                .font(.headline)
-                            Text(vm.id)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        StatusPill(text: vm.state ?? "-", isActive: vm.isRunning)
+                if !viewModel.vms.isEmpty, viewModel.searchText.isEmpty {
+                    Section {
+                        RunningSummary(
+                            runningTitle: localization.text("vms.poweredOn"),
+                            running: viewModel.vms.filter(\.isRunning).count,
+                            stoppedTitle: localization.text("vms.poweredOff"),
+                            stopped: viewModel.vms.filter { !$0.isRunning }.count
+                        )
                     }
-                    .swipeActions {
-                        if !container.session.isDemoMode {
-                            Button(localization.text("vms.start")) {
-                                Task { await viewModel.setRunning(true, vm: vm) }
-                            }
-                            .tint(.green)
+                }
 
-                            Button(localization.text("vms.stop"), role: .destructive) {
-                                Task { await viewModel.setRunning(false, vm: vm) }
+                Section {
+                    ForEach(viewModel.filteredVMs) { vm in
+                        ServiceRow(
+                            name: vm.name,
+                            subtitle: nil,
+                            detail: nil,
+                            systemImage: "desktopcomputer",
+                            isRunning: vm.isRunning,
+                            stateText: localization.text(vm.isRunning ? "vms.running" : "vms.stopped"),
+                            startLabel: localization.text("vms.start"),
+                            stopLabel: localization.text("vms.stop")
+                        ) { start in
+                            setRunning(start, vm)
+                        }
+                        .swipeActions {
+                            Button(localization.text(vm.isRunning ? "vms.stop" : "vms.start"), role: vm.isRunning ? .destructive : nil) {
+                                setRunning(!vm.isRunning, vm)
                             }
+                            .tint(vm.isRunning ? .red : .green)
                         }
                     }
                 }
@@ -366,6 +502,14 @@ struct VMsView: View {
                     await viewModel.load()
                 }
             }
+        }
+    }
+
+    private func setRunning(_ running: Bool, _ vm: VirtualMachine) {
+        if container.session.isDemoMode {
+            viewModel.actionMessage = localization.text("native.demoVMDisabled")
+        } else {
+            Task { await viewModel.setRunning(running, vm: vm) }
         }
     }
 }
@@ -428,27 +572,32 @@ struct NotificationsView: View {
                                     openURL(url)
                                 }
                             } label: {
-                                VStack(alignment: .leading, spacing: 6) {
-                                    HStack {
-                                        Text(notification.title ?? notification.subject ?? localization.text("notifications.title"))
-                                            .font(.headline)
-                                        Spacer()
-                                        StatusPill(text: notification.importance?.lowercased() ?? localization.text("notifications.info"), isActive: notification.importance == "ALERT")
+                                HStack(alignment: .top, spacing: 12) {
+                                    let style = importanceStyle(notification.importance)
+                                    IconTile(systemImage: style.icon, tint: style.tint)
+                                        .accessibilityLabel(style.label)
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        HStack(alignment: .firstTextBaseline) {
+                                            Text(notification.title ?? notification.subject ?? localization.text("notifications.title"))
+                                                .font(.headline)
+                                            Spacer()
+                                            Text(notification.formattedTimestamp ?? localization.text("notifications.unknownTime"))
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary)
+                                        }
+                                        if let subject = notification.subject {
+                                            Text(displaySubject(from: subject))
+                                                .font(.subheadline.weight(.medium))
+                                                .foregroundStyle(style.tint)
+                                        }
+                                        if let description = notification.description {
+                                            Text(description)
+                                                .font(.subheadline)
+                                                .foregroundStyle(.secondary)
+                                        }
                                     }
-                                    if let subject = notification.subject {
-                                        Text(displaySubject(from: subject))
-                                            .font(.subheadline.weight(.medium))
-                                            .foregroundStyle(.blue)
-                                    }
-                                    if let description = notification.description {
-                                        Text(description)
-                                            .font(.subheadline)
-                                            .foregroundStyle(.secondary)
-                                    }
-                                    Text(notification.formattedTimestamp ?? localization.text("notifications.unknownTime"))
-                                        .font(.caption)
-                                        .foregroundStyle(.tertiary)
                                 }
+                                .padding(.vertical, 2)
                                 .foregroundStyle(.primary)
                             }
                         }
@@ -468,6 +617,14 @@ struct NotificationsView: View {
                     await viewModel.load()
                 }
             }
+        }
+    }
+
+    private func importanceStyle(_ importance: String?) -> (icon: String, tint: Color, label: String) {
+        switch importance?.uppercased() {
+        case "ALERT": ("exclamationmark.octagon.fill", .red, localization.text("notifications.alerts"))
+        case "WARNING": ("exclamationmark.triangle.fill", .orange, localization.text("notifications.warnings"))
+        default: ("info.circle.fill", .blue, localization.text("notifications.info"))
         }
     }
 

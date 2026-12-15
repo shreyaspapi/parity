@@ -91,6 +91,9 @@ query GetDashboardData {
       device
       fsType
       type
+      fsSize
+      fsFree
+      fsUsed
     }
     caches {
       name
@@ -100,6 +103,9 @@ query GetDashboardData {
       device
       fsType
       type
+      fsSize
+      fsFree
+      fsUsed
     }
     boot {
       name
