@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Unraid servers are usually reached on the local network by IP over plain HTTP
+  (http://192.168.1.20/graphql), and the host is whatever the user types, so cleartext
+  can't be limited to known domains. User-installed CAs are trusted so a server with a
+  certificate from a home CA works without the per-host self-signed option.
+-->
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <base-config
+        cleartextTrafficPermitted="true"
+        tools:ignore="InsecureBaseConfiguration">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates
+                src="user"
+                tools:ignore="AcceptsUserCertificates" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
