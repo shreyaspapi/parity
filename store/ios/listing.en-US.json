@@ -1,0 +1,12 @@
+{
+  "version": "1.1.0",
+  "name": "Parity: Unraid Client",
+  "subtitle": "Monitor & Manage Your Server",
+  "promotionalText": "Rebuilt from the ground up as a fully native iPhone and iPad app. Check your array, disks, Docker containers and VMs at a glance.",
+  "keywords": "unraid,server,monitor,docker,nas,vm,homelab,plex,storage,array,parity,disk,temperature",
+  "description": "Parity is a native companion app for your Unraid server. See how your server is doing, start and stop containers and VMs, and catch alerts on your iPhone and iPad.\n\nDASHBOARD\n• Live CPU and memory gauges\n• Array capacity at a glance\n• Every array disk, cache drive and the boot flash with size, usage and temperature\n• User shares with free space\n• Processor, motherboard, RAM, Unraid version and uptime\n• Start and stop the array\n\nDOCKER\n• All containers with running and stopped counts\n• Start and stop containers with one tap\n• Search by name or image\n\nVIRTUAL MACHINES\n• See which VMs are powered on\n• Start and stop VMs with one tap\n• Search by name\n\nNOTIFICATIONS\n• Unread and archived Unraid notifications\n• Filter by alert, warning or info\n\nMULTIPLE SERVERS\n• Save as many servers as you like and switch with a tap\n• Supports self-signed certificates on your local network\n\nPRIVATE BY DESIGN\n• Connects directly to your server with an Unraid API key\n• API keys are stored in the iOS Keychain\n• No accounts, no analytics, no tracking\n\nALSO\n• Light and dark mode\n• Adjustable refresh interval\n• 15 languages\n• Demo mode so you can look around without a server\n\nRequires an Unraid server with the Unraid API available and an API key created on the server.\n\nParity is an independent open source project and is not affiliated with Lime Technology.",
+  "releaseNotes": "Parity has been rebuilt as a fully native app.\n\n• New dashboard with CPU and memory gauges, array capacity, and per-disk usage and temperatures\n• Start and stop Docker containers and VMs right from the list\n• Notifications show importance at a glance\n• Faster and smoother throughout\n• Tap a saved server to switch to it",
+  "supportUrl": "https://github.com/shreyaspapi/parity/issues",
+  "marketingUrl": "https://github.com/shreyaspapi/parity",
+  "privacyPolicyUrl": "https://github.com/shreyaspapi/parity/blob/main/PRIVACY_POLICY.md"
+}

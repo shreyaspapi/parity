@@ -565,10 +565,10 @@ final class DemoDataService {
                 archive: NotificationCounts(info: 12, warning: 2, alert: 1, total: 15)
             ),
             list: [
-                note("demo-note-1", "Disk 4 temperature", "Warning [TOWER] - disk4 temperature 46 C", "WDC WD80EFZZ (sdf) is running warm. Check airflow around the drive cage.", "WARNING", "UNREAD", "12 min ago"),
+                note("demo-note-1", "Disk 4 temperature", "Warning [TOWER] - disk 4 is running warm", "WDC WD80EFZZ (sdf) reached 46 °C. Check airflow around the drive cage.", "WARNING", "UNREAD", "12 min ago"),
                 note("demo-note-2", "Parity check finished", "Notice [TOWER] - parity check finished (0 errors)", "Duration: 14 hr 22 min. Average speed: 231.4 MB/s.", "INFO", "UNREAD", "2 hr ago"),
                 note("demo-note-3", "Docker updates", "Notice [TOWER] - docker updates available", "Updates are available for immich and nextcloud.", "INFO", "UNREAD", "Today, 09:12"),
-                note("demo-note-4", "UPS on battery", "Alert [TOWER] - ups on battery power", "Power was restored after 38 seconds. Battery at 97%.", "ALERT", "UNREAD", "Yesterday"),
+                note("demo-note-4", "UPS on battery", "Alert [TOWER] - running on battery power", "Power was restored after 38 seconds. Battery at 97%.", "ALERT", "UNREAD", "Yesterday"),
                 note("demo-note-5", "Array health report", "Notice [TOWER] - array health report [PASS]", "Array has 6 disks, all with no errors.", "INFO", "ARCHIVE", "Mon"),
                 note("demo-note-6", "Disk 2 SMART", "Alert [TOWER] - disk2 reallocated sectors [OK]", "Reallocated sector count returned to normal.", "ALERT", "ARCHIVE", "Last week"),
             ]

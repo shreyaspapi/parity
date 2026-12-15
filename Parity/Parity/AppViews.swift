@@ -130,7 +130,7 @@ struct MainTabView: View {
                 .tabItem { Label(container.localization.text("docker.title"), systemImage: "shippingbox") }
 
             VMsView(container: container)
-                .tabItem { Label(container.localization.text("vms.title"), systemImage: "desktopcomputer") }
+                .tabItem { Label(container.localization.text("native.tabVMs"), systemImage: "desktopcomputer") }
 
             NotificationsView(container: container)
                 .tabItem { Label(container.localization.text("notifications.title"), systemImage: "bell") }
@@ -544,7 +544,7 @@ struct NotificationsView: View {
                         Task { await viewModel.load() }
                     }
 
-                    Picker(localization.text("notifications.info"), selection: $viewModel.importanceFilter) {
+                    Picker(localization.text("native.importance"), selection: $viewModel.importanceFilter) {
                         Text(localization.text("notifications.all")).tag(NotificationImportanceFilter.all)
                         Text(localization.text("notifications.alerts")).tag(NotificationImportanceFilter.alert)
                         Text(localization.text("notifications.warnings")).tag(NotificationImportanceFilter.warning)
@@ -734,30 +734,46 @@ struct ServersView: View {
                 ContentUnavailableView(localization.text("servers.noSavedServers"), systemImage: "server.rack")
             }
 
-            ForEach(viewModel.servers) { server in
-                HStack {
-                    VStack(alignment: .leading) {
-                        Text(server.name)
-                            .font(.headline)
-                        Text(server.serverURL)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+            Section {
+                ForEach(Array(viewModel.servers.enumerated()), id: \.element.id) { index, server in
+                    let isActive = viewModel.activeServerId == server.id
+                    Button {
+                        guard !isActive else { return }
+                        Task { await viewModel.makeActive(server) }
+                    } label: {
+                        HStack(spacing: 12) {
+                            IconTile(systemImage: "server.rack", tint: Self.serverTints[index % Self.serverTints.count], size: 40)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(server.name)
+                                    .font(.headline)
+                                Text(server.serverURL)
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                            }
+                            Spacer()
+                            if isActive {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .font(.title3)
+                                    .foregroundStyle(.green)
+                            }
+                        }
+                        .foregroundStyle(.primary)
                     }
-                    Spacer()
-                    if viewModel.activeServerId == server.id {
-                        Image(systemName: "checkmark.circle.fill")
-                            .foregroundStyle(.green)
+                    .swipeActions {
+                        Button(localization.text("servers.makeActive")) {
+                            Task { await viewModel.makeActive(server) }
+                        }
+                        .tint(.blue)
+
+                        Button(localization.text("servers.remove"), role: .destructive) {
+                            viewModel.remove(server)
+                        }
                     }
                 }
-                .swipeActions {
-                    Button(localization.text("servers.makeActive")) {
-                        Task { await viewModel.makeActive(server) }
-                    }
-                    .tint(.blue)
-
-                    Button(localization.text("servers.remove"), role: .destructive) {
-                        viewModel.remove(server)
-                    }
+            } footer: {
+                if !viewModel.servers.isEmpty {
+                    Label(localization.text("native.serversFooter"), systemImage: "lock.fill")
                 }
             }
 
@@ -780,6 +796,8 @@ struct ServersView: View {
         }
         .onAppear { viewModel.reload() }
     }
+
+    private static let serverTints: [Color] = [.orange, .indigo, .teal, .purple, .pink, .green]
 }
 
 struct AddServerView: View {
