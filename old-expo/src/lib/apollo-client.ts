@@ -30,10 +30,27 @@ const cache = new InMemoryCache({
   },
 });
 
+/**
+ * Accepts what people actually type for a server address (issue #14):
+ * "192.168.1.20" -> "http://192.168.1.20/graphql", "tower.myunraid.net" -> "https://tower.myunraid.net/graphql".
+ * Full URLs with a scheme and a path are left alone.
+ */
+export const normalizeServerUrl = (raw: string): string => {
+  let text = raw.trim();
+  if (!text) return text;
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(text)) {
+    const host = text.split('/')[0].toLowerCase();
+    text = (host.endsWith('unraid.net') ? 'https://' : 'http://') + text;
+  }
+  const match = text.match(/^([a-z][a-z0-9+.-]*:\/\/[^/?#]+)(\/[^?#]*)?(.*)$/i);
+  if (!match) return text;
+  const [, origin, path = '', rest] = match;
+  return `${origin}${path === '' || path === '/' ? '/graphql' : path}${rest}`;
+};
+
 // Create HTTP link with dynamic URI
 const createHttpLink = (serverIP: string) => {
-  // Use server IP exactly as entered - no automatic formatting
-  const uri = serverIP.trim();
+  const uri = normalizeServerUrl(serverIP);
 
   return new HttpLink({
     uri,

@@ -49,7 +49,7 @@ final class SessionViewModel {
 
     func login(serverURL: String, apiKey: String, allowsSelfSignedCertificate: Bool = false) async {
         errorMessage = nil
-        let trimmedURL = serverURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedURL = ServerAddress.normalize(serverURL)
         let trimmedKey = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard !trimmedURL.isEmpty else {
@@ -444,7 +444,7 @@ final class ServerManagementViewModel {
         errorMessage = nil
         let server = SavedServer(
             name: name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Unraid Server" : name,
-            serverURL: serverURL.trimmingCharacters(in: .whitespacesAndNewlines),
+            serverURL: ServerAddress.normalize(serverURL),
             allowsSelfSignedCertificate: allowsSelfSignedCertificate
         )
 

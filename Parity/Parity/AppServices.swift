@@ -375,7 +375,7 @@ final class GraphQLService {
         credentials: UnraidCredentials,
         responseType: T.Type
     ) async throws -> T {
-        guard let url = URL(string: credentials.serverURL.trimmingCharacters(in: .whitespacesAndNewlines)) else {
+        guard let url = URL(string: ServerAddress.normalize(credentials.serverURL)), url.host != nil else {
             throw GraphQLClientError.invalidURL
         }
 
@@ -441,6 +441,26 @@ private final class SelfSignedCertificateDelegate: NSObject, URLSessionDelegate 
 }
 
 private struct EmptyGraphQLData: Decodable {}
+
+/// Accepts what people actually type for a server address.
+/// "192.168.1.20" -> "http://192.168.1.20/graphql", "tower.myunraid.net" -> "https://tower.myunraid.net/graphql".
+/// Full URLs with a scheme and a path are left alone.
+enum ServerAddress {
+    static func normalize(_ raw: String) -> String {
+        var text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return text }
+        if !text.contains("://") {
+            let host = text.split(separator: "/").first.map { String($0).lowercased() } ?? ""
+            let secure = host.hasSuffix("unraid.net")
+            text = (secure ? "https://" : "http://") + text
+        }
+        guard var components = URLComponents(string: text) else { return text }
+        if components.path.isEmpty || components.path == "/" {
+            components.path = "/graphql"
+        }
+        return components.string ?? text
+    }
+}
 
 enum GraphQLClientError: LocalizedError {
     case missingCredentials

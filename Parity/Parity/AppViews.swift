@@ -24,8 +24,36 @@ struct LoginView: View {
     @State private var serverURL = ""
     @State private var apiKey = ""
     @State private var allowsSelfSignedCertificate = false
+    @FocusState private var focused: Field?
+
+    private enum Field { case url, key }
 
     var body: some View {
+        NavigationStack {
+            form
+                .toolbar(.hidden, for: .navigationBar)
+                .toolbar {
+                    ToolbarItemGroup(placement: .keyboard) {
+                        Spacer()
+                        Button(localization.text("common.ok")) { focused = nil }
+                            .fontWeight(.semibold)
+                    }
+                }
+        }
+    }
+
+    private func connect() {
+        focused = nil
+        Task {
+            await session.login(
+                serverURL: serverURL,
+                apiKey: apiKey,
+                allowsSelfSignedCertificate: allowsSelfSignedCertificate
+            )
+        }
+    }
+
+    private var form: some View {
         ScrollView {
             VStack(spacing: 14) {
                 AppLogo(size: 104)
@@ -49,11 +77,17 @@ struct LoginView: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .textContentType(.URL)
+                        .focused($focused, equals: .url)
+                        .submitLabel(.next)
+                        .onSubmit { focused = .key }
                         .padding(16)
                     CardDivider()
                     SecureField(localization.text("login.apiKey"), text: $apiKey)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                        .focused($focused, equals: .key)
+                        .submitLabel(.go)
+                        .onSubmit { if !serverURL.isEmpty && !apiKey.isEmpty { connect() } }
                         .padding(16)
                     CardDivider()
                     Toggle(localization.text("native.allowSelfSignedCertificate"), isOn: $allowsSelfSignedCertificate)
@@ -69,15 +103,7 @@ struct LoginView: View {
                 }
 
                 VStack(spacing: 10) {
-                    Button {
-                        Task {
-                            await session.login(
-                                serverURL: serverURL,
-                                apiKey: apiKey,
-                                allowsSelfSignedCertificate: allowsSelfSignedCertificate
-                            )
-                        }
-                    } label: {
+                    Button(action: connect) {
                         Group {
                             if session.isWorking {
                                 ProgressView()
@@ -125,9 +151,10 @@ struct LoginView: View {
         .background {
             ZStack {
                 Palette.screenBackground
-                RadialGradient(colors: [.blue.opacity(0.35), .clear], center: .top, startRadius: 0, endRadius: 420)
+                RadialGradient(colors: [.orange.opacity(0.22), .clear], center: .top, startRadius: 0, endRadius: 420)
             }
             .ignoresSafeArea()
+            .onTapGesture { focused = nil }
         }
     }
 }
@@ -353,7 +380,7 @@ struct DashboardView: View {
         let state = array?.state ?? ""
         let started = state.localizedCaseInsensitiveCompare("STARTED") == .orderedSame
         let healthy = ArrayHealth.isHealthy(array)
-        let capacity = array?.capacity?.kilobytes
+        let capacity = ArrayHealth.capacity(array)
         let total = capacity?.total ?? 0
         let usedFraction = total > 0 ? (capacity?.used ?? 0) / total : nil
 
@@ -529,6 +556,17 @@ struct DashboardView: View {
 }
 
 enum ArrayHealth {
+    /// Array capacity, or the pools' combined capacity on servers that only run pools (for example a single ZFS pool).
+    static func capacity(_ array: ArrayInfo?) -> DiskCapacity? {
+        if let capacity = array?.capacity?.kilobytes, (capacity.total ?? 0) > 0 { return capacity }
+        let pools = (array?.caches ?? []).filter { ($0.fsSize ?? 0) > 0 }
+        guard !pools.isEmpty else { return nil }
+        let total = pools.reduce(0) { $0 + ($1.fsSize ?? 0) }
+        let used = pools.reduce(0) { $0 + ($1.fsUsed ?? 0) }
+        let free = pools.reduce(0) { $0 + ($1.fsFree ?? max(0, ($1.fsSize ?? 0) - ($1.fsUsed ?? 0))) }
+        return DiskCapacity(total: total, used: used, free: free)
+    }
+
     static func isHealthy(_ array: ArrayInfo?) -> Bool {
         let disks = (array?.disks ?? []) + (array?.caches ?? [])
         return disks.allSatisfy { disk in
@@ -711,6 +749,8 @@ struct DockerView: View {
     @Environment(LocalizationService.self) private var localization
     @State private var viewModel: DockerViewModel
     @State private var filter = RunFilter.all
+    @State private var busy: Set<String> = []
+    @State private var completed = 0
 
     init(container: AppContainer) {
         self.container = container
@@ -758,18 +798,23 @@ struct DockerView: View {
                             ) {
                                 MonogramTile(name: item.displayName)
                             } trailing: {
-                                GlassIconButton(
-                                    systemImage: item.isRunning ? "stop.fill" : "play.fill",
-                                    label: localization.text(item.isRunning ? "docker.stop" : "docker.start")
-                                ) {
-                                    setRunning(!item.isRunning, item)
+                                if busy.contains(item.id) {
+                                    ProgressView().frame(width: 44, height: 44)
+                                } else {
+                                    GlassIconButton(
+                                        systemImage: item.isRunning ? "stop.fill" : "play.fill",
+                                        label: localization.text(item.isRunning ? "docker.stop" : "docker.start")
+                                    ) {
+                                        perform(item, steps: [!item.isRunning])
+                                    }
                                 }
                             }
                             .contextMenu {
                                 if item.isRunning {
-                                    Button(localization.text("docker.stop"), systemImage: "stop.fill", role: .destructive) { setRunning(false, item) }
+                                    Button(localization.text("docker.restart"), systemImage: "arrow.clockwise") { perform(item, steps: [false, true]) }
+                                    Button(localization.text("docker.stop"), systemImage: "stop.fill", role: .destructive) { perform(item, steps: [false]) }
                                 } else {
-                                    Button(localization.text("docker.start"), systemImage: "play.fill") { setRunning(true, item) }
+                                    Button(localization.text("docker.start"), systemImage: "play.fill") { perform(item, steps: [true]) }
                                 }
                             }
                         }
@@ -783,6 +828,7 @@ struct DockerView: View {
                     ErrorBanner(message: message)
                 }
             }
+            .sensoryFeedback(.success, trigger: completed)
             .navigationTitle(localization.text("docker.title"))
             .navigationSubtitleIfAvailable(countSummary(running: viewModel.containers.filter(\.isRunning).count, total: viewModel.containers.count))
             .refreshable { await viewModel.load() }
@@ -799,11 +845,22 @@ struct DockerView: View {
         return "\(running) \(localization.text("docker.running").lowercased()) · \(total - running) \(localization.text("docker.stopped").lowercased())"
     }
 
-    private func setRunning(_ running: Bool, _ item: DockerContainer) {
+    /// Runs start/stop steps in order (stop then start is a restart), with a spinner on the row
+    /// and a success haptic when the container reaches the new state.
+    private func perform(_ item: DockerContainer, steps: [Bool]) {
         if container.session.isDemoMode {
             viewModel.actionMessage = localization.text("native.demoDockerDisabled")
-        } else {
-            Task { await viewModel.setRunning(running, container: item) }
+            return
+        }
+        busy.insert(item.id)
+        Task {
+            for running in steps {
+                viewModel.errorMessage = nil
+                await viewModel.setRunning(running, container: item)
+                if viewModel.errorMessage != nil { break }
+            }
+            busy.remove(item.id)
+            if viewModel.errorMessage == nil { completed += 1 }
         }
     }
 }
@@ -814,6 +871,8 @@ struct VMsView: View {
     let container: AppContainer
     @Environment(LocalizationService.self) private var localization
     @State private var viewModel: VMsViewModel
+    @State private var busy: Set<String> = []
+    @State private var completed = 0
 
     init(container: AppContainer) {
         self.container = container
@@ -857,11 +916,15 @@ struct VMsView: View {
                             ) {
                                 IconTile(systemImage: "desktopcomputer", tint: Palette.tint(for: vm.name), size: 38)
                             } trailing: {
-                                GlassIconButton(
-                                    systemImage: vm.isRunning ? "stop.fill" : "play.fill",
-                                    label: localization.text(vm.isRunning ? "vms.stop" : "vms.start")
-                                ) {
-                                    setRunning(!vm.isRunning, vm)
+                                if busy.contains(vm.id) {
+                                    ProgressView().frame(width: 44, height: 44)
+                                } else {
+                                    GlassIconButton(
+                                        systemImage: vm.isRunning ? "stop.fill" : "play.fill",
+                                        label: localization.text(vm.isRunning ? "vms.stop" : "vms.start")
+                                    ) {
+                                        setRunning(!vm.isRunning, vm)
+                                    }
                                 }
                             }
                             .contextMenu {
@@ -882,6 +945,7 @@ struct VMsView: View {
                     ErrorBanner(message: message)
                 }
             }
+            .sensoryFeedback(.success, trigger: completed)
             .navigationTitle(localization.text("vms.title"))
             .refreshable { await viewModel.load() }
             .task(id: container.preferences.settings.pollingInterval) {
@@ -910,7 +974,13 @@ struct VMsView: View {
         if container.session.isDemoMode {
             viewModel.actionMessage = localization.text("native.demoVMDisabled")
         } else {
-            Task { await viewModel.setRunning(running, vm: vm) }
+            busy.insert(vm.id)
+            Task {
+                viewModel.errorMessage = nil
+                await viewModel.setRunning(running, vm: vm)
+                busy.remove(vm.id)
+                if viewModel.errorMessage == nil { completed += 1 }
+            }
         }
     }
 }
@@ -1438,6 +1508,7 @@ struct AddServerView: View {
                     }
                 }
             }
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle(localization.text("servers.addNewServer"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

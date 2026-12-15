@@ -5,6 +5,7 @@
 
 import type { UnraidCredentials } from '@/src/types/unraid.types';
 import { ApolloClient, from, gql, HttpLink, InMemoryCache } from '@apollo/client';
+import { normalizeServerUrl } from '@/src/lib/apollo-client';
 import { onError } from '@apollo/client/link/error';
 
 // Simple health check query to validate connection
@@ -22,8 +23,7 @@ const HEALTH_CHECK_QUERY = gql`
  * Create a temporary Apollo Client for credential validation
  */
 const createTempApolloClient = (serverIP: string, apiKey: string) => {
-  // Use server IP exactly as entered - no automatic formatting
-  const uri = serverIP.trim();
+  const uri = normalizeServerUrl(serverIP);
 
   console.log('Creating temp client with:');
   console.log('  URI:', uri);

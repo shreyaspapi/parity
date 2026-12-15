@@ -635,13 +635,36 @@ struct DiskRow: View {
         return used / size
     }
 
+    /// Unraid disk status: DISK_OK is healthy; anything else (DISK_DSBL, DISK_INVALID, DISK_NP...) is shown.
+    private var health: (text: String, tint: Color, ok: Bool)? {
+        guard let status = disk.status?.uppercased(), !status.isEmpty else { return nil }
+        if status.contains("OK") { return ("OK", .green, true) }
+        let text = status.replacingOccurrences(of: "DISK_", with: "").replacingOccurrences(of: "_", with: " ").capitalized
+        return (text, status.hasSuffix("NP") ? .secondary : .red, false)
+    }
+
     var body: some View {
         HStack(spacing: 12) {
             IconTile(systemImage: icon.0, tint: icon.1)
             VStack(alignment: .leading, spacing: 3) {
-                HStack(alignment: .firstTextBaseline) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(UnraidFormat.diskName(disk.name))
                         .font(.body.weight(.semibold))
+                    if let health {
+                        if health.ok {
+                            Image(systemName: "checkmark.seal.fill")
+                                .font(.caption)
+                                .foregroundStyle(.green)
+                                .accessibilityLabel(localization.text("native.healthy"))
+                        } else {
+                            Text(health.text)
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(health.tint)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(health.tint.opacity(0.15), in: Capsule())
+                        }
+                    }
                     Spacer()
                     if let usedFraction {
                         Text(UnraidFormat.percent(usedFraction * 100))
