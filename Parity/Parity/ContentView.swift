@@ -23,7 +23,12 @@ struct ContentView: View {
         }
         .preferredColorScheme(container.preferences.settings.theme.preferredColorScheme)
         .task {
-            await container.session.restoreSession()
+            // `-ParityDemo YES` opens straight into demo mode (used for simulator screenshots).
+            if UserDefaults.standard.bool(forKey: "ParityDemo") {
+                container.session.enableDemoMode()
+            } else {
+                await container.session.restoreSession()
+            }
         }
     }
 }

@@ -1,0 +1,105 @@
+# Real simulator screenshots of every screen, in demo mode, for review and the App Store.
+#
+# Actions > iOS screenshots > Run workflow. Download the "screenshots" artifact when it finishes.
+# The app reads launch arguments (-ParityDemo, -ParityTab, -ParityRoute, -ParitySearch) to open
+# straight on a screen; see LaunchRoute in AppViews.swift.
+
+name: iOS screenshots
+
+on:
+  # Also on pushes that touch the UI, so a branch gets fresh screenshots without a dispatch.
+  push:
+    paths:
+      - .github/workflows/ios-screenshots.yml
+      - Parity/Parity/AppViews.swift
+      - Parity/Parity/DashboardComponents.swift
+  workflow_dispatch:
+    inputs:
+      appearance:
+        description: Simulator appearance
+        type: choice
+        options: [dark, light]
+        default: dark
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+jobs:
+  shoot:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      BUNDLE_ID: com.spapinwar.parity
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build for simulator
+        run: |
+          xcodebuild build -project Parity/Parity.xcodeproj -scheme Parity -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" -skipPackagePluginValidation -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/build.log" 2>&1 || { tail -n 80 "$RUNNER_TEMP/build.log"; exit 1; }
+          echo "APP=$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/Parity.app" >> "$GITHUB_ENV"
+
+      - name: Capture
+        env:
+          APPEARANCE: ${{ inputs.appearance || 'dark' }}
+        run: |
+          out="$RUNNER_TEMP/shots"; mkdir -p "$out"
+          runtime=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="iOS" and x["isAvailable"]]; print(r[-1]["identifier"])')
+          types=$(xcrun simctl list devicetypes -j)
+          pick() { echo "$types" | python3 -c 'import json,sys; want=sys.argv[1:]; names=[d["name"] for d in json.load(sys.stdin)["devicetypes"]]; print(next((n for w in want for n in names if n == w), next((n for w in want for n in names if n.startswith(w)), "")))' "$@"; }
+
+          shoot_device() {
+            local label="$1" type="$2"
+            [[ -z "$type" ]] && { echo "::warning::no device type for $label"; return; }
+            echo "::group::$label ($type)"
+            local udid; udid=$(xcrun simctl create "$label" "$type" "$runtime")
+            xcrun simctl boot "$udid"; xcrun simctl bootstatus "$udid" -b
+            xcrun simctl ui "$udid" appearance "$APPEARANCE"
+            xcrun simctl status_bar "$udid" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
+              --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+            xcrun simctl install "$udid" "$APP"
+            mkdir -p "$out/$label"
+
+            shot() {
+              local name="$1"; shift
+              xcrun simctl terminate "$udid" "$BUNDLE_ID" >/dev/null 2>&1 || true
+              xcrun simctl launch "$udid" "$BUNDLE_ID" "$@" >/dev/null
+              sleep 7
+              xcrun simctl io "$udid" screenshot --type=png "$out/$label/$name.png" >/dev/null
+              echo "  $name"
+            }
+
+            # Fresh install, no session: the welcome screen. Must run before any demo launch.
+            shot 00-welcome
+            shot 01-dashboard -ParityDemo YES -ParityTab dashboard
+            shot 02-array     -ParityDemo YES -ParityTab dashboard -ParityRoute array
+            shot 03-docker    -ParityDemo YES -ParityTab docker
+            shot 04-vms       -ParityDemo YES -ParityTab vms
+            shot 05-alerts    -ParityDemo YES -ParityTab alerts
+            shot 06-search    -ParityDemo YES -ParityTab search -ParitySearch home
+            shot 07-settings  -ParityDemo YES -ParityTab dashboard -ParityRoute settings
+            shot 08-servers   -ParityDemo YES -ParityTab dashboard -ParityRoute servers
+
+            xcrun simctl shutdown "$udid"
+            echo "::endgroup::"
+          }
+
+          shoot_device iphone-6.9 "$(pick 'iPhone 17 Pro Max' 'iPhone 16 Pro Max')"
+          shoot_device iphone-6.3 "$(pick 'iPhone 17 Pro' 'iPhone 16 Pro')"
+          shoot_device ipad-13    "$(pick 'iPad Pro 13-inch' 'iPad Pro (12.9-inch)')"
+
+          find "$out" -name '*.png' | sort
+          echo "SHOTS=$out" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: ${{ env.SHOTS }}
+          if-no-files-found: error

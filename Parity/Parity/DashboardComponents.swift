@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import UIKit
 
 // MARK: - Formatting
 
@@ -91,24 +92,232 @@ private extension ISO8601DateFormatter {
     }()
 }
 
-/// Blue below 70 %, orange below 90 %, red above.
+/// Blue below 85 %, orange below 95 %, red above.
 func usageTint(_ fraction: Double) -> Color {
     switch fraction {
-    case ..<0.7: .blue
-    case ..<0.9: .orange
+    case ..<0.85: .blue
+    case ..<0.95: .orange
     default: .red
     }
 }
 
+/// Green below 45 °C, orange below 55 °C, red above.
 func temperatureTint(_ celsius: Double) -> Color {
     switch celsius {
-    case ..<45: .secondary
+    case ..<45: .green
     case ..<55: .orange
     default: .red
     }
 }
 
-// MARK: - Components
+// MARK: - Palette
+
+enum Palette {
+    static let heroBlue = [Color(red: 0.23, green: 0.39, blue: 1.0), Color(red: 0.10, green: 0.16, blue: 0.56)]
+    static let heroGreen = [Color(red: 0.13, green: 0.50, blue: 0.31), Color(red: 0.05, green: 0.22, blue: 0.14)]
+    static let heroOrange = [Color(red: 0.86, green: 0.45, blue: 0.10), Color(red: 0.42, green: 0.17, blue: 0.04)]
+    static let heroPurple = [Color(red: 0.36, green: 0.25, blue: 0.85), Color(red: 0.14, green: 0.08, blue: 0.40)]
+    static let heroGray = [Color(red: 0.32, green: 0.33, blue: 0.38), Color(red: 0.13, green: 0.13, blue: 0.16)]
+
+    static let tiles: [Color] = [.orange, .indigo, .blue, .teal, .purple, .pink, .green, .cyan, .mint, .brown, .red, .yellow]
+
+    /// A stable color for a name, so a container keeps its color between launches.
+    static func tint(for name: String) -> Color {
+        let sum = name.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0xFFFF }
+        return tiles[sum % tiles.count]
+    }
+
+    static let cardBackground = Color(uiColor: .secondarySystemGroupedBackground)
+    static let screenBackground = Color(uiColor: .systemGroupedBackground)
+}
+
+// MARK: - Layout
+
+/// Scrolling screen with the grouped background and a readable content width.
+struct ScreenScroll<Content: View>: View {
+    var maxWidth: CGFloat = 720
+    @ViewBuilder var content: Content
+
+    init(maxWidth: CGFloat = 720, @ViewBuilder content: () -> Content) {
+        self.maxWidth = maxWidth
+        self.content = content()
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+                content
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 4)
+            .padding(.bottom, 28)
+            .frame(maxWidth: maxWidth)
+            .frame(maxWidth: .infinity)
+        }
+        .background(Palette.screenBackground)
+    }
+}
+
+/// Small-caps section label with an optional trailing note.
+struct SectionLabel: View {
+    var title: String
+    var trailing: String?
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title.uppercased())
+                .font(.caption.weight(.semibold))
+                .tracking(0.6)
+                .foregroundStyle(.secondary)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            if let trailing {
+                Text(trailing)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, 6)
+        .padding(.top, 10)
+    }
+}
+
+/// Rounded grouped card. Rows inside stack with no spacing; use ``CardDivider`` between them.
+struct Card<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            content
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.cardBackground, in: .rect(cornerRadius: 24, style: .continuous))
+    }
+}
+
+struct CardDivider: View {
+    var inset: CGFloat = 16
+
+    var body: some View {
+        Divider().padding(.leading, inset)
+    }
+}
+
+struct FootnoteText: View {
+    var text: String
+    var systemImage: String?
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            if let systemImage {
+                Image(systemName: systemImage).imageScale(.small)
+            }
+            Text(text)
+        }
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, 6)
+    }
+}
+
+// MARK: - Hero cards
+
+/// Full-bleed gradient card used for the headline number on a screen.
+struct HeroCard<Content: View>: View {
+    var colors: [Color]
+    @ViewBuilder var content: Content
+
+    init(colors: [Color], @ViewBuilder content: () -> Content) {
+        self.colors = colors
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            content
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing),
+            in: .rect(cornerRadius: 26, style: .continuous)
+        )
+        .foregroundStyle(.white)
+        .environment(\.colorScheme, .dark)
+    }
+}
+
+struct HeroCaption: View {
+    var text: String
+
+    var body: some View {
+        Text(text.uppercased())
+            .font(.caption.weight(.semibold))
+            .tracking(0.6)
+            .foregroundStyle(.white.opacity(0.7))
+    }
+}
+
+struct HeroChip: View {
+    var text: String
+    var systemImage: String
+    var tint: Color
+
+    var body: some View {
+        Label {
+            Text(text).foregroundStyle(.white)
+        } icon: {
+            Image(systemName: systemImage).foregroundStyle(tint)
+        }
+        .font(.caption.weight(.semibold))
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .background(.white.opacity(0.16), in: Capsule())
+    }
+}
+
+struct HeroStat: View {
+    var label: String
+    var value: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HeroCaption(text: label)
+            Text(value)
+                .font(.headline)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Pill-shaped "go deeper" row at the bottom of a hero card.
+struct HeroLinkLabel: View {
+    var text: String
+
+    var body: some View {
+        HStack {
+            Text(text).font(.subheadline.weight(.semibold))
+            Spacer()
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.white.opacity(0.8))
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 11)
+        .background(.white.opacity(0.16), in: Capsule())
+        .contentShape(Capsule())
+    }
+}
+
+// MARK: - Bits
 
 /// Rounded-square SF Symbol tile used as a row's leading icon.
 struct IconTile: View {
@@ -118,76 +327,293 @@ struct IconTile: View {
 
     var body: some View {
         Image(systemName: systemImage)
-            .font(.system(size: size * 0.47, weight: .semibold))
+            .font(.system(size: size * 0.46, weight: .semibold))
             .foregroundStyle(.white)
             .frame(width: size, height: size)
-            .background(tint.gradient, in: RoundedRectangle(cornerRadius: size * 0.26, style: .continuous))
+            .background(tint.gradient, in: RoundedRectangle(cornerRadius: size * 0.28, style: .continuous))
             .accessibilityHidden(true)
     }
 }
 
-struct RingGauge: View {
-    var fraction: Double
-    var tint: Color
-    var lineWidth: CGFloat = 9
+/// Letter tile for containers, colored from the name.
+struct MonogramTile: View {
+    var name: String
+    var size: CGFloat = 38
+
+    private var letter: String {
+        name.first(where: { $0.isLetter || $0.isNumber }).map { String($0).uppercased() } ?? "?"
+    }
 
     var body: some View {
-        ZStack {
-            Circle()
-                .stroke(tint.opacity(0.18), lineWidth: lineWidth)
-            Circle()
-                .trim(from: 0, to: min(max(fraction, 0), 1))
-                .stroke(tint.gradient, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-            Text(UnraidFormat.percent(fraction * 100))
-                .font(.system(.title3, design: .rounded).weight(.semibold))
-                .monospacedDigit()
-                .contentTransition(.numericText())
-        }
-        .animation(.smooth, value: fraction)
+        Text(letter)
+            .font(.system(size: size * 0.48, weight: .bold, design: .rounded))
+            .foregroundStyle(.white)
+            .frame(width: size, height: size)
+            .background(Palette.tint(for: name).gradient, in: RoundedRectangle(cornerRadius: size * 0.28, style: .continuous))
+            .accessibilityHidden(true)
     }
 }
 
-struct UsageGaugeCard: View {
-    var title: String
-    var fraction: Double
-    var detail: String?
-    var tint: Color
+struct StatusDot: View {
+    var isOn: Bool
 
     var body: some View {
-        VStack(spacing: 10) {
-            RingGauge(fraction: fraction, tint: tint)
-                .frame(width: 84, height: 84)
-            VStack(spacing: 2) {
-                Text(title)
-                    .font(.subheadline.weight(.semibold))
-                if let detail {
-                    Text(detail)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                }
+        Circle()
+            .fill(isOn ? Color.green : Color.secondary)
+            .frame(width: 7, height: 7)
+            .accessibilityHidden(true)
+    }
+}
+
+struct TemperaturePill: View {
+    var celsius: Double
+
+    var body: some View {
+        let tint = temperatureTint(celsius)
+        Text("\(Int(celsius.rounded()))°")
+            .font(.footnote.weight(.semibold))
+            .monospacedDigit()
+            .foregroundStyle(tint)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(tint.opacity(0.18), in: Capsule())
+            .accessibilityLabel(UnraidFormat.temperature(celsius))
+    }
+}
+
+struct UsageBar: View {
+    var fraction: Double
+    var tint: Color
+    var track: Color = Color.primary.opacity(0.1)
+    var height: CGFloat = 6
+
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Capsule().fill(track)
+                Capsule()
+                    .fill(tint)
+                    .frame(width: max(height, proxy.size.width * min(max(fraction, 0), 1)))
             }
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 6)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(title)
-        .accessibilityValue([UnraidFormat.percent(fraction * 100), detail].compactMap { $0 }.joined(separator: ", "))
+        .frame(height: height)
+        .animation(.smooth, value: fraction)
+        .accessibilityHidden(true)
     }
 }
 
-struct CapacityBar: View {
-    var fraction: Double
+/// Bars for the last few samples; the newest one is drawn at full strength.
+struct Sparkline: View {
+    var values: [Double]
+    var tint: Color
+    var count = 10
 
     var body: some View {
-        ProgressView(value: min(max(fraction, 0), 1))
-            .tint(usageTint(fraction))
-            .scaleEffect(x: 1, y: 1.6, anchor: .center)
-            .accessibilityHidden(true)
+        let samples = Array(values.suffix(count))
+        let padded = Array(repeating: 0.0, count: max(0, count - samples.count)) + samples
+        GeometryReader { proxy in
+            HStack(alignment: .bottom, spacing: 3) {
+                ForEach(Array(padded.enumerated()), id: \.offset) { index, value in
+                    RoundedRectangle(cornerRadius: 2, style: .continuous)
+                        .fill(tint.opacity(index == padded.count - 1 ? 1 : 0.4))
+                        .frame(height: max(3, proxy.size.height * min(max(value, 0), 1)))
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .frame(maxHeight: .infinity, alignment: .bottom)
+        }
+        .animation(.smooth, value: values)
+        .accessibilityHidden(true)
     }
 }
+
+struct MetricTile: View {
+    var title: String
+    var systemImage: String
+    var tint: Color
+    var value: String
+    var unit: String
+    var detail: String?
+    var history: [Double]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 5) {
+                Image(systemName: systemImage).foregroundStyle(tint)
+                Text(title).foregroundStyle(.secondary).lineLimit(1)
+            }
+            .font(.footnote.weight(.semibold))
+
+            HStack(alignment: .firstTextBaseline, spacing: 2) {
+                Text(value)
+                    .font(.system(.title, design: .rounded).weight(.bold))
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+                Text(unit)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+
+            Sparkline(values: history, tint: tint)
+                .frame(height: 22)
+
+            Text(detail ?? " ")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.cardBackground, in: .rect(cornerRadius: 22, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityValue([value + unit, detail].compactMap { $0 }.joined(separator: ", "))
+    }
+}
+
+/// Leading tile, title, status line and trailing accessory: the row used across every list.
+struct EntityRow<Leading: View, Trailing: View>: View {
+    var title: String
+    var subtitle: String?
+    var isOn: Bool?
+    var dimmed = false
+    @ViewBuilder var leading: Leading
+    @ViewBuilder var trailing: Trailing
+
+    init(
+        title: String,
+        subtitle: String? = nil,
+        isOn: Bool? = nil,
+        dimmed: Bool = false,
+        @ViewBuilder leading: () -> Leading,
+        @ViewBuilder trailing: () -> Trailing
+    ) {
+        self.title = title
+        self.subtitle = subtitle
+        self.isOn = isOn
+        self.dimmed = dimmed
+        self.leading = leading()
+        self.trailing = trailing()
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            leading.opacity(dimmed ? 0.45 : 1)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(dimmed ? .secondary : .primary)
+                    .lineLimit(1)
+                if let subtitle, !subtitle.isEmpty {
+                    HStack(spacing: 5) {
+                        if let isOn { StatusDot(isOn: isOn) }
+                        Text(subtitle)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                }
+            }
+            Spacer(minLength: 8)
+            trailing
+        }
+        .padding(.leading, 14)
+        .padding(.trailing, 14)
+        .padding(.vertical, 10)
+        .contentShape(Rectangle())
+    }
+}
+
+extension EntityRow where Trailing == EmptyView {
+    init(title: String, subtitle: String? = nil, isOn: Bool? = nil, dimmed: Bool = false, @ViewBuilder leading: () -> Leading) {
+        self.init(title: title, subtitle: subtitle, isOn: isOn, dimmed: dimmed, leading: leading) { EmptyView() }
+    }
+}
+
+/// Round start/stop style button; Liquid Glass on iOS 26.
+struct GlassIconButton: View {
+    var systemImage: String
+    var label: String
+    var action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: 13, weight: .bold))
+                .frame(width: 20, height: 20)
+        }
+        .glassButton()
+        .buttonBorderShape(.circle)
+        .accessibilityLabel(label)
+    }
+}
+
+private struct GlassButtonModifier: ViewModifier {
+    var prominent: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            if prominent {
+                content.buttonStyle(.glassProminent)
+            } else {
+                content.buttonStyle(.glass)
+            }
+        } else {
+            if prominent {
+                content.buttonStyle(.borderedProminent)
+            } else {
+                content.buttonStyle(.bordered)
+            }
+        }
+    }
+}
+
+extension View {
+    /// Liquid Glass button on iOS 26, bordered button before it.
+    func glassButton(prominent: Bool = false) -> some View {
+        modifier(GlassButtonModifier(prominent: prominent))
+    }
+
+    /// Navigation subtitle under the large title (iOS 26 and later).
+    @ViewBuilder
+    func navigationSubtitleIfAvailable(_ subtitle: String?) -> some View {
+        if #available(iOS 26.0, *), let subtitle, !subtitle.isEmpty {
+            self.navigationSubtitle(subtitle)
+        } else {
+            self
+        }
+    }
+}
+
+/// The app icon artwork, with a drawn fallback when the asset catalog isn't compiled (Linux dev builds).
+struct AppLogo: View {
+    var size: CGFloat
+
+    var body: some View {
+        Group {
+            if let image = UIImage(named: "AppLogo") {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                Image(systemName: "server.rack")
+                    .font(.system(size: size * 0.42, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(LinearGradient(colors: Palette.heroBlue, startPoint: .top, endPoint: .bottom))
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: size * 0.225, style: .continuous))
+        .shadow(color: .blue.opacity(0.35), radius: 24, y: 8)
+        .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Storage rows
 
 struct DiskRow: View {
     var disk: Disk
@@ -197,10 +623,10 @@ struct DiskRow: View {
 
     private var icon: (String, Color) {
         switch kind {
-        case "parity": ("checkmark.shield.fill", .purple)
+        case "parity": ("checkmark.shield.fill", .blue)
         case "cache": ("bolt.fill", .orange)
         case "flash", "boot": ("memorychip.fill", .gray)
-        default: ("internaldrive.fill", .blue)
+        default: ("internaldrive.fill", .gray)
         }
     }
 
@@ -212,29 +638,33 @@ struct DiskRow: View {
     var body: some View {
         HStack(spacing: 12) {
             IconTile(systemImage: icon.0, tint: icon.1)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(UnraidFormat.diskName(disk.name))
                         .font(.body.weight(.semibold))
                     Spacer()
-                    if let temp = disk.temp, temp > 0 {
-                        Label(UnraidFormat.temperature(temp), systemImage: "thermometer.medium")
-                            .labelStyle(.titleAndIcon)
-                            .font(.subheadline.weight(.medium))
+                    if let usedFraction {
+                        Text(UnraidFormat.percent(usedFraction * 100))
+                            .font(.footnote)
                             .monospacedDigit()
-                            .foregroundStyle(temperatureTint(temp))
+                            .foregroundStyle(.secondary)
                     }
                 }
                 Text(subtitle)
-                    .font(.caption)
+                    .font(.footnote)
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
                 if let usedFraction {
-                    CapacityBar(fraction: usedFraction)
-                        .padding(.top, 2)
+                    UsageBar(fraction: usedFraction, tint: usageTint(usedFraction), height: 5)
+                        .padding(.top, 3)
                 }
             }
+            if let temp = disk.temp, temp > 0 {
+                TemperaturePill(celsius: temp)
+            }
         }
-        .padding(.vertical, 2)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 11)
         .accessibilityElement(children: .combine)
     }
 
@@ -260,174 +690,79 @@ struct ShareRow: View {
     var body: some View {
         HStack(spacing: 12) {
             IconTile(systemImage: "folder.fill", tint: .cyan)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(share.name)
                         .font(.body.weight(.semibold))
                     Spacer()
                     if let used = UnraidFormat.size(kilobytes: share.used) {
                         Text(used)
-                            .font(.subheadline)
+                            .font(.footnote)
                             .monospacedDigit()
                             .foregroundStyle(.secondary)
                     }
                 }
                 if let comment = share.comment, !comment.isEmpty {
                     Text(comment)
-                        .font(.caption)
+                        .font(.footnote)
                         .foregroundStyle(.secondary)
+                        .lineLimit(1)
                 }
                 if let usedFraction {
-                    CapacityBar(fraction: usedFraction)
-                        .padding(.top, 2)
+                    UsageBar(fraction: usedFraction, tint: .cyan, height: 5)
+                        .padding(.top, 3)
                 }
             }
         }
-        .padding(.vertical, 2)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 11)
         .accessibilityElement(children: .combine)
     }
 }
 
-/// Leading icon + name + subtitle + status, with a trailing start/stop button.
-struct ServiceRow: View {
-    var name: String
-    var subtitle: String?
-    var detail: String?
-    var systemImage: String
-    var isRunning: Bool
-    var stateText: String
-    var startLabel: String
-    var stopLabel: String
-    var action: (_ start: Bool) -> Void
+struct MetricRow: View {
+    var title: String
+    var value: String
 
     var body: some View {
-        HStack(spacing: 12) {
-            IconTile(systemImage: systemImage, tint: isRunning ? .green : .gray, size: 40)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(name)
-                    .font(.body.weight(.semibold))
-                    .lineLimit(1)
-                if let subtitle, !subtitle.isEmpty {
-                    Text(subtitle)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                }
-                HStack(spacing: 5) {
-                    Circle()
-                        .fill(isRunning ? Color.green : Color.secondary)
-                        .frame(width: 7, height: 7)
-                    Text([stateText, detail].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-            }
-            Spacer(minLength: 8)
-            Button {
-                action(!isRunning)
-            } label: {
-                Image(systemName: isRunning ? "stop.fill" : "play.fill")
-                    .font(.system(size: 14, weight: .bold))
-                    .frame(width: 34, height: 34)
-                    .foregroundStyle(isRunning ? Color.red : Color.green)
-                    .background((isRunning ? Color.red : Color.green).opacity(0.14), in: Circle())
-            }
-            .buttonStyle(.borderless)
-            .accessibilityLabel(isRunning ? stopLabel : startLabel)
-        }
-        .padding(.vertical, 2)
-    }
-}
-
-/// Two counters shown above the Docker and VM lists.
-struct RunningSummary: View {
-    var runningTitle: String
-    var running: Int
-    var stoppedTitle: String
-    var stopped: Int
-
-    var body: some View {
-        HStack(spacing: 12) {
-            counter(runningTitle, running, .green)
-            counter(stoppedTitle, stopped, .secondary)
-        }
-        .listRowInsets(EdgeInsets())
-        .listRowBackground(Color.clear)
-    }
-
-    private func counter(_ title: String, _ value: Int, _ tint: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text("\(value)")
-                .font(.system(.title, design: .rounded).weight(.bold))
-                .foregroundStyle(tint)
-                .monospacedDigit()
+        HStack {
             Text(title)
-                .font(.subheadline)
+            Spacer()
+            Text(value)
                 .foregroundStyle(.secondary)
+                .multilineTextAlignment(.trailing)
+                .lineLimit(2)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
         .accessibilityElement(children: .combine)
     }
 }
 
-// MARK: - Grouped cards for wide layouts
-
-/// An inset-grouped style section for layouts that place several sections side by side.
-struct CardSection<Content: View>: View {
-    var title: String?
-    @ViewBuilder var content: Content
-
-    init(title: String? = nil, @ViewBuilder content: () -> Content) {
-        self.title = title
-        self.content = content()
-    }
+struct ErrorBanner: View {
+    var message: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if let title {
-                Text(title)
-                    .font(.headline)
-                    .padding(.leading, 16)
-            }
-            VStack(spacing: 0) { content }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 26))
-        }
-        .frame(maxWidth: .infinity, alignment: .topLeading)
+        Label(message, systemImage: "exclamationmark.triangle.fill")
+            .font(.callout)
+            .foregroundStyle(.red)
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.red.opacity(0.12), in: .rect(cornerRadius: 18, style: .continuous))
+            .accessibilityElement(children: .combine)
     }
 }
 
-/// Rows with list-style padding and inset separators, for use inside ``CardSection``.
-struct CardRows<Data: RandomAccessCollection, ID: Hashable, Row: View>: View {
-    let data: Data
-    let id: KeyPath<Data.Element, ID>
-    let row: (Data.Element) -> Row
-
-    init(_ data: Data, id: KeyPath<Data.Element, ID>, @ViewBuilder row: @escaping (Data.Element) -> Row) {
-        self.data = data
-        self.id = id
-        self.row = row
-    }
+struct DemoBanner: View {
+    var message: String
 
     var body: some View {
-        let items = Array(data)
-        ForEach(Array(items.enumerated()), id: \.offset) { index, element in
-            row(element)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 11)
-            if index < items.count - 1 {
-                Divider().padding(.leading, 16)
-            }
-        }
-    }
-}
-
-extension CardRows where Data.Element: Identifiable, ID == Data.Element.ID {
-    init(_ data: Data, @ViewBuilder row: @escaping (Data.Element) -> Row) {
-        self.init(data, id: \.id, row: row)
+        Label(message, systemImage: "play.circle.fill")
+            .font(.callout)
+            .foregroundStyle(.blue)
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.blue.opacity(0.12), in: .rect(cornerRadius: 18, style: .continuous))
+            .accessibilityElement(children: .combine)
     }
 }
