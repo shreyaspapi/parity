@@ -12,85 +12,85 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo Server"
+            "value": "Servidor demo"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo Server"
+            "value": "Serveur de démo"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo Server"
+            "value": "Demo-Server"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo Server"
+            "value": "Servidor demo"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo Server"
+            "value": "演示服务器"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo Server"
+            "value": "デモサーバー"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo Server"
+            "value": "Server demo"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo Server"
+            "value": "데모 서버"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo Server"
+            "value": "Демо-сервер"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo Server"
+            "value": "Demoserver"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo Server"
+            "value": "Serwer demo"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo Server"
+            "value": "Demo Sunucusu"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo Server"
+            "value": "الخادم التجريبي"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo Server"
+            "value": "Demoserver"
           }
         }
       }
@@ -12796,85 +12796,85 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disabled"
+            "value": "Desactivado"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disabled"
+            "value": "Désactivé"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disabled"
+            "value": "Deaktiviert"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disabled"
+            "value": "Desativado"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disabled"
+            "value": "关闭"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disabled"
+            "value": "オフ"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disabled"
+            "value": "Disattivato"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disabled"
+            "value": "사용 안 함"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disabled"
+            "value": "Отключено"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disabled"
+            "value": "Uitgeschakeld"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disabled"
+            "value": "Wyłączone"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disabled"
+            "value": "Devre dışı"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disabled"
+            "value": "معطّل"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disabled"
+            "value": "Inaktiverad"
           }
         }
       }
@@ -12890,13 +12890,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hostname"
+            "value": "Nombre de host"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hostname"
+            "value": "Nom d'hôte"
           }
         },
         "de": {
@@ -12908,67 +12908,67 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hostname"
+            "value": "Nome do host"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hostname"
+            "value": "主机名"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hostname"
+            "value": "ホスト名"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hostname"
+            "value": "Nome host"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hostname"
+            "value": "호스트 이름"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hostname"
+            "value": "Имя хоста"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hostname"
+            "value": "Hostnaam"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hostname"
+            "value": "Nazwa hosta"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hostname"
+            "value": "Ana bilgisayar adı"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hostname"
+            "value": "اسم المضيف"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hostname"
+            "value": "Värdnamn"
           }
         }
       }
@@ -12984,7 +12984,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 minute"
+            "value": "1 minuto"
           }
         },
         "fr": {
@@ -12996,73 +12996,73 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 minute"
+            "value": "1 Minute"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 minute"
+            "value": "1 minuto"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 minute"
+            "value": "1 分钟"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 minute"
+            "value": "1分"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 minute"
+            "value": "1 minuto"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 minute"
+            "value": "1분"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 minute"
+            "value": "1 минута"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 minute"
+            "value": "1 minuut"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 minute"
+            "value": "1 minuta"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 minute"
+            "value": "1 dakika"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 minute"
+            "value": "دقيقة واحدة"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 minute"
+            "value": "1 minut"
           }
         }
       }
@@ -13078,85 +13078,85 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "10 seconds"
+            "value": "10 segundos"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "10 seconds"
+            "value": "10 secondes"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "10 seconds"
+            "value": "10 Sekunden"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "10 seconds"
+            "value": "10 segundos"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "10 seconds"
+            "value": "10 秒"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "10 seconds"
+            "value": "10秒"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "10 seconds"
+            "value": "10 secondi"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "10 seconds"
+            "value": "10초"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "10 seconds"
+            "value": "10 секунд"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "10 seconds"
+            "value": "10 seconden"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "10 seconds"
+            "value": "10 sekund"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "10 seconds"
+            "value": "10 saniye"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "10 seconds"
+            "value": "10 ثوانٍ"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "10 seconds"
+            "value": "10 sekunder"
           }
         }
       }
@@ -13172,85 +13172,85 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "15 seconds"
+            "value": "15 segundos"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "15 seconds"
+            "value": "15 secondes"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "15 seconds"
+            "value": "15 Sekunden"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "15 seconds"
+            "value": "15 segundos"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "15 seconds"
+            "value": "15 秒"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "15 seconds"
+            "value": "15秒"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "15 seconds"
+            "value": "15 secondi"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "15 seconds"
+            "value": "15초"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "15 seconds"
+            "value": "15 секунд"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "15 seconds"
+            "value": "15 seconden"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "15 seconds"
+            "value": "15 sekund"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "15 seconds"
+            "value": "15 saniye"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "15 seconds"
+            "value": "15 ثانية"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "15 seconds"
+            "value": "15 sekunder"
           }
         }
       }
@@ -13266,85 +13266,85 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "3 seconds"
+            "value": "3 segundos"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "3 seconds"
+            "value": "3 secondes"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "3 seconds"
+            "value": "3 Sekunden"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "3 seconds"
+            "value": "3 segundos"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "3 seconds"
+            "value": "3 秒"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "3 seconds"
+            "value": "3秒"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "3 seconds"
+            "value": "3 secondi"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "3 seconds"
+            "value": "3초"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "3 seconds"
+            "value": "3 секунды"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "3 seconds"
+            "value": "3 seconden"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "3 seconds"
+            "value": "3 sekundy"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "3 seconds"
+            "value": "3 saniye"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "3 seconds"
+            "value": "3 ثوانٍ"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "3 seconds"
+            "value": "3 sekunder"
           }
         }
       }
@@ -13360,85 +13360,85 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "30 seconds"
+            "value": "30 segundos"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "30 seconds"
+            "value": "30 secondes"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "30 seconds"
+            "value": "30 Sekunden"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "30 seconds"
+            "value": "30 segundos"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "30 seconds"
+            "value": "30 秒"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "30 seconds"
+            "value": "30秒"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "30 seconds"
+            "value": "30 secondi"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "30 seconds"
+            "value": "30초"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "30 seconds"
+            "value": "30 секунд"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "30 seconds"
+            "value": "30 seconden"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "30 seconds"
+            "value": "30 sekund"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "30 seconds"
+            "value": "30 saniye"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "30 seconds"
+            "value": "30 ثانية"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "30 seconds"
+            "value": "30 sekunder"
           }
         }
       }
@@ -13454,85 +13454,85 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "5 seconds"
+            "value": "5 segundos"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "5 seconds"
+            "value": "5 secondes"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "5 seconds"
+            "value": "5 Sekunden"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "5 seconds"
+            "value": "5 segundos"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "5 seconds"
+            "value": "5 秒"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "5 seconds"
+            "value": "5秒"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "5 seconds"
+            "value": "5 secondi"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "5 seconds"
+            "value": "5초"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "5 seconds"
+            "value": "5 секунд"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "5 seconds"
+            "value": "5 seconden"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "5 seconds"
+            "value": "5 sekund"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "5 seconds"
+            "value": "5 saniye"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "5 seconds"
+            "value": "5 ثوانٍ"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "5 seconds"
+            "value": "5 sekunder"
           }
         }
       }
@@ -22373,46 +22373,6 @@
         }
       }
     },
-    "vms.errorStartVM": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Error al iniciar VM"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Échec du démarrage de la VM"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fehler beim Starten der VM"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Falha ao iniciar VM"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "启动虚拟机失败"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "VM の開始に失敗しました"
-          }
-        }
-      }
-    },
     "vms.errorStartingVM": {
       "localizations": {
         "en": {
@@ -22503,46 +22463,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kunde inte starta VM"
-          }
-        }
-      }
-    },
-    "vms.errorStopVM": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Error al detener VM"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Échec de l'arrêt de la VM"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fehler beim Stoppen der VM"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Falha ao parar VM"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "停止虚拟机失败"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "VM の停止に失敗しました"
           }
         }
       }
@@ -24156,85 +24076,85 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "App Store reviewers can use demo mode to explore local sample data without a server or account."
+            "value": "Los revisores de App Store pueden usar el modo demo para explorar datos de ejemplo locales sin servidor ni cuenta."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "App Store reviewers can use demo mode to explore local sample data without a server or account."
+            "value": "Les examinateurs de l'App Store peuvent utiliser le mode démo pour explorer des données d'exemple locales sans serveur ni compte."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "App Store reviewers can use demo mode to explore local sample data without a server or account."
+            "value": "App-Store-Prüfer können den Demo-Modus nutzen, um lokale Beispieldaten ohne Server oder Konto zu erkunden."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "App Store reviewers can use demo mode to explore local sample data without a server or account."
+            "value": "Os revisores da App Store podem usar o modo demo para explorar dados de exemplo locais sem servidor ou conta."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "App Store reviewers can use demo mode to explore local sample data without a server or account."
+            "value": "App Store 审核人员可使用演示模式浏览本地示例数据，无需服务器或账户。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "App Store reviewers can use demo mode to explore local sample data without a server or account."
+            "value": "App Store の審査担当者は、デモモードを使ってサーバーやアカウントなしでローカルのサンプルデータを確認できます。"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "App Store reviewers can use demo mode to explore local sample data without a server or account."
+            "value": "I revisori dell'App Store possono usare la modalità demo per esplorare dati di esempio locali senza server né account."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "App Store reviewers can use demo mode to explore local sample data without a server or account."
+            "value": "App Store 심사자는 데모 모드를 사용해 서버나 계정 없이 로컬 샘플 데이터를 살펴볼 수 있습니다."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "App Store reviewers can use demo mode to explore local sample data without a server or account."
+            "value": "Рецензенты App Store могут использовать демо-режим, чтобы просматривать локальные примеры данных без сервера и учётной записи."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "App Store reviewers can use demo mode to explore local sample data without a server or account."
+            "value": "App Store-reviewers kunnen de demomodus gebruiken om lokale voorbeeldgegevens te bekijken zonder server of account."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "App Store reviewers can use demo mode to explore local sample data without a server or account."
+            "value": "Recenzenci App Store mogą użyć trybu demo, aby przeglądać lokalne przykładowe dane bez serwera i konta."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "App Store reviewers can use demo mode to explore local sample data without a server or account."
+            "value": "App Store inceleme ekibi, sunucu veya hesap olmadan yerel örnek verileri keşfetmek için demo modunu kullanabilir."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "App Store reviewers can use demo mode to explore local sample data without a server or account."
+            "value": "يمكن لمراجعي App Store استخدام الوضع التجريبي لاستكشاف بيانات نموذجية محلية دون خادم أو حساب."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "App Store reviewers can use demo mode to explore local sample data without a server or account."
+            "value": "App Store-granskare kan använda demoläget för att utforska lokala exempeldata utan server eller konto."
           }
         }
       }
@@ -24250,85 +24170,85 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo mode - no server connection"
+            "value": "Modo demo: sin conexión al servidor"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo mode - no server connection"
+            "value": "Mode démo : aucune connexion au serveur"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo mode - no server connection"
+            "value": "Demo-Modus – keine Serververbindung"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo mode - no server connection"
+            "value": "Modo demo: sem conexão com o servidor"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo mode - no server connection"
+            "value": "演示模式 - 未连接服务器"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo mode - no server connection"
+            "value": "デモモード - サーバー未接続"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo mode - no server connection"
+            "value": "Modalità demo - nessuna connessione al server"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo mode - no server connection"
+            "value": "데모 모드 - 서버 연결 없음"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo mode - no server connection"
+            "value": "Демо-режим — нет подключения к серверу"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo mode - no server connection"
+            "value": "Demomodus - geen serververbinding"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo mode - no server connection"
+            "value": "Tryb demo – brak połączenia z serwerem"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo mode - no server connection"
+            "value": "Demo modu - sunucu bağlantısı yok"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo mode - no server connection"
+            "value": "الوضع التجريبي - لا يوجد اتصال بالخادم"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo mode - no server connection"
+            "value": "Demoläge – ingen serveranslutning"
           }
         }
       }
@@ -24344,85 +24264,85 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Docker actions are disabled in demo mode."
+            "value": "Las acciones de Docker están deshabilitadas en modo demo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Docker actions are disabled in demo mode."
+            "value": "Les actions Docker sont désactivées en mode démo."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Docker actions are disabled in demo mode."
+            "value": "Docker-Aktionen sind im Demo-Modus deaktiviert."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Docker actions are disabled in demo mode."
+            "value": "As ações do Docker estão desativadas no modo demo."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Docker actions are disabled in demo mode."
+            "value": "演示模式下 Docker 操作已禁用。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Docker actions are disabled in demo mode."
+            "value": "デモモードでは Docker の操作は無効です。"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Docker actions are disabled in demo mode."
+            "value": "Le azioni Docker sono disabilitate in modalità demo."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Docker actions are disabled in demo mode."
+            "value": "데모 모드에서는 Docker 작업이 비활성화됩니다."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Docker actions are disabled in demo mode."
+            "value": "Действия с Docker отключены в демо-режиме."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Docker actions are disabled in demo mode."
+            "value": "Docker-acties zijn uitgeschakeld in demomodus."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Docker actions are disabled in demo mode."
+            "value": "Akcje Dockera są wyłączone w trybie demo."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Docker actions are disabled in demo mode."
+            "value": "Demo modunda Docker işlemleri devre dışı."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Docker actions are disabled in demo mode."
+            "value": "إجراءات Docker معطلة في الوضع التجريبي."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Docker actions are disabled in demo mode."
+            "value": "Docker-åtgärder är inaktiverade i demoläge."
           }
         }
       }
@@ -24438,85 +24358,85 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "VM actions are disabled in demo mode."
+            "value": "Las acciones de VM están deshabilitadas en modo demo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "VM actions are disabled in demo mode."
+            "value": "Les actions de VM sont désactivées en mode démo."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "VM actions are disabled in demo mode."
+            "value": "VM-Aktionen sind im Demo-Modus deaktiviert."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "VM actions are disabled in demo mode."
+            "value": "As ações de VM estão desativadas no modo demo."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "VM actions are disabled in demo mode."
+            "value": "演示模式下虚拟机操作已禁用。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "VM actions are disabled in demo mode."
+            "value": "デモモードでは VM の操作は無効です。"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "VM actions are disabled in demo mode."
+            "value": "Le azioni delle VM sono disabilitate in modalità demo."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "VM actions are disabled in demo mode."
+            "value": "데모 모드에서는 VM 작업이 비활성화됩니다."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "VM actions are disabled in demo mode."
+            "value": "Действия с ВМ отключены в демо-режиме."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "VM actions are disabled in demo mode."
+            "value": "VM-acties zijn uitgeschakeld in demomodus."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "VM actions are disabled in demo mode."
+            "value": "Akcje VM są wyłączone w trybie demo."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "VM actions are disabled in demo mode."
+            "value": "Demo modunda VM işlemleri devre dışı."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "VM actions are disabled in demo mode."
+            "value": "إجراءات الأجهزة الافتراضية معطلة في الوضع التجريبي."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "VM actions are disabled in demo mode."
+            "value": "VM-åtgärder är inaktiverade i demoläge."
           }
         }
       }
@@ -24532,85 +24452,85 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow self-signed certificate"
+            "value": "Permitir certificado autofirmado"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow self-signed certificate"
+            "value": "Autoriser les certificats auto-signés"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow self-signed certificate"
+            "value": "Selbstsigniertes Zertifikat erlauben"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow self-signed certificate"
+            "value": "Permitir certificado autoassinado"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow self-signed certificate"
+            "value": "允许自签名证书"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow self-signed certificate"
+            "value": "自己署名証明書を許可"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow self-signed certificate"
+            "value": "Consenti certificato autofirmato"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow self-signed certificate"
+            "value": "자체 서명 인증서 허용"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow self-signed certificate"
+            "value": "Разрешить самоподписанный сертификат"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow self-signed certificate"
+            "value": "Zelfondertekend certificaat toestaan"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow self-signed certificate"
+            "value": "Zezwalaj na certyfikat z podpisem własnym"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow self-signed certificate"
+            "value": "Kendinden imzalı sertifikaya izin ver"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow self-signed certificate"
+            "value": "السماح بالشهادة الموقعة ذاتيًا"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow self-signed certificate"
+            "value": "Tillåt självsignerat certifikat"
           }
         }
       }
@@ -24626,85 +24546,85 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use the full GraphQL URL, for example https://server:3001/graphql or http://server:3001/graphql. Leave self-signed certificates off unless you trust this local server."
+            "value": "Usa la URL completa de GraphQL, por ejemplo https://server:3001/graphql o http://server:3001/graphql. Deja los certificados autofirmados desactivados a menos que confíes en este servidor local."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use the full GraphQL URL, for example https://server:3001/graphql or http://server:3001/graphql. Leave self-signed certificates off unless you trust this local server."
+            "value": "Utilisez l'URL GraphQL complète, par exemple https://server:3001/graphql ou http://server:3001/graphql. Laissez les certificats auto-signés désactivés, sauf si vous faites confiance à ce serveur local."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use the full GraphQL URL, for example https://server:3001/graphql or http://server:3001/graphql. Leave self-signed certificates off unless you trust this local server."
+            "value": "Verwenden Sie die vollständige GraphQL-URL, zum Beispiel https://server:3001/graphql oder http://server:3001/graphql. Lassen Sie selbstsignierte Zertifikate deaktiviert, es sei denn, Sie vertrauen diesem lokalen Server."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use the full GraphQL URL, for example https://server:3001/graphql or http://server:3001/graphql. Leave self-signed certificates off unless you trust this local server."
+            "value": "Use a URL completa do GraphQL, por exemplo https://server:3001/graphql ou http://server:3001/graphql. Mantenha os certificados autoassinados desativados, a menos que confie neste servidor local."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use the full GraphQL URL, for example https://server:3001/graphql or http://server:3001/graphql. Leave self-signed certificates off unless you trust this local server."
+            "value": "请使用完整的 GraphQL URL，例如 https://server:3001/graphql 或 http://server:3001/graphql。除非您信任此本地服务器，否则请保持自签名证书关闭。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use the full GraphQL URL, for example https://server:3001/graphql or http://server:3001/graphql. Leave self-signed certificates off unless you trust this local server."
+            "value": "完全な GraphQL URL を入力してください（例: https://server:3001/graphql または http://server:3001/graphql）。このローカルサーバーを信頼できる場合を除き、自己署名証明書はオフのままにしてください。"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use the full GraphQL URL, for example https://server:3001/graphql or http://server:3001/graphql. Leave self-signed certificates off unless you trust this local server."
+            "value": "Usa l'URL GraphQL completo, ad esempio https://server:3001/graphql o http://server:3001/graphql. Lascia disattivati i certificati autofirmati a meno che tu non ti fidi di questo server locale."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use the full GraphQL URL, for example https://server:3001/graphql or http://server:3001/graphql. Leave self-signed certificates off unless you trust this local server."
+            "value": "전체 GraphQL URL을 사용하세요. 예: https://server:3001/graphql 또는 http://server:3001/graphql. 이 로컬 서버를 신뢰하는 경우가 아니라면 자체 서명 인증서는 끈 상태로 두세요."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use the full GraphQL URL, for example https://server:3001/graphql or http://server:3001/graphql. Leave self-signed certificates off unless you trust this local server."
+            "value": "Укажите полный URL GraphQL, например https://server:3001/graphql или http://server:3001/graphql. Не включайте самоподписанные сертификаты, если вы не доверяете этому локальному серверу."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use the full GraphQL URL, for example https://server:3001/graphql or http://server:3001/graphql. Leave self-signed certificates off unless you trust this local server."
+            "value": "Gebruik de volledige GraphQL-URL, bijvoorbeeld https://server:3001/graphql of http://server:3001/graphql. Laat zelfondertekende certificaten uit, tenzij je deze lokale server vertrouwt."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use the full GraphQL URL, for example https://server:3001/graphql or http://server:3001/graphql. Leave self-signed certificates off unless you trust this local server."
+            "value": "Użyj pełnego adresu URL GraphQL, na przykład https://server:3001/graphql lub http://server:3001/graphql. Nie włączaj certyfikatów z podpisem własnym, chyba że ufasz temu lokalnemu serwerowi."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use the full GraphQL URL, for example https://server:3001/graphql or http://server:3001/graphql. Leave self-signed certificates off unless you trust this local server."
+            "value": "Tam GraphQL URL'sini kullanın, örneğin https://server:3001/graphql veya http://server:3001/graphql. Bu yerel sunucuya güvenmiyorsanız kendinden imzalı sertifikaları kapalı bırakın."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use the full GraphQL URL, for example https://server:3001/graphql or http://server:3001/graphql. Leave self-signed certificates off unless you trust this local server."
+            "value": "استخدم عنوان GraphQL الكامل، مثل https://server:3001/graphql أو http://server:3001/graphql. أبقِ الشهادات الموقعة ذاتيًا معطلة ما لم تكن تثق بهذا الخادم المحلي."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use the full GraphQL URL, for example https://server:3001/graphql or http://server:3001/graphql. Leave self-signed certificates off unless you trust this local server."
+            "value": "Använd hela GraphQL-URL:en, till exempel https://server:3001/graphql eller http://server:3001/graphql. Låt självsignerade certifikat vara avstängda om du inte litar på den här lokala servern."
           }
         }
       }
@@ -24920,19 +24840,19 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "API-Schlüssel werden sicher in deinem Schlüsselbund gespeichert. Tippe auf einen Server zum Wechseln, wische zum Entfernen."
+            "value": "API-Schlüssel werden sicher in Ihrem Schlüsselbund gespeichert. Tippen Sie auf einen Server, um zu wechseln, und wischen Sie zum Entfernen."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "As chaves de API são armazenadas com segurança nas suas Chaves. Toque num servidor para alternar, deslize para remover."
+            "value": "As chaves de API são armazenadas com segurança nas suas Chaves. Toque em um servidor para alternar, deslize para remover."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "API 密钥安全地存储在你的钥匙串中。轻点服务器即可切换，轻扫即可移除。"
+            "value": "API 密钥安全地存储在您的钥匙串中。轻点服务器即可切换，轻扫即可移除。"
           }
         },
         "ja": {
