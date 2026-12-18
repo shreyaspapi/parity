@@ -1,0 +1,155 @@
+{
+ "info": {
+  "time": "2025-12-15T10:00:00Z",
+  "os": {
+   "platform": "linux",
+   "distro": "Unraid OS",
+   "release": "7.1.4",
+   "uptime": "2025-12-10T08:00:00.000Z",
+   "hostname": "nas",
+   "kernel": "6.6"
+  },
+  "cpu": {
+   "manufacturer": "AMD",
+   "brand": "AMD Ryzen 7 5700G",
+   "cores": 8,
+   "threads": 16,
+   "speed": 3.8,
+   "flags": [
+    "fpu",
+    "sse"
+   ]
+  },
+  "baseboard": {
+   "manufacturer": "Gigabyte",
+   "model": "B550M",
+   "version": "x",
+   "memMax": 137438953472,
+   "memSlots": 4
+  },
+  "devices": {
+   "network": [
+    {
+     "iface": "eth0",
+     "speed": 1000
+    }
+   ]
+  },
+  "versions": {
+   "core": {
+    "unraid": "7.1.4",
+    "api": "4.10.0",
+    "kernel": "6.6"
+   }
+  }
+ },
+ "metrics": {
+  "cpu": {
+   "percentTotal": 41.7,
+   "cpus": []
+  },
+  "memory": {
+   "total": 34359738368,
+   "used": "12884901888",
+   "free": 1,
+   "available": 1,
+   "percentTotal": 37.5
+  }
+ },
+ "array": {
+  "state": "STARTED",
+  "capacity": {
+   "kilobytes": {
+    "total": "0",
+    "used": "0",
+    "free": "0"
+   },
+   "disks": {
+    "total": "0",
+    "used": "0",
+    "free": "0"
+   }
+  },
+  "disks": [],
+  "caches": [
+   {
+    "name": "zfs",
+    "size": 3906250000,
+    "status": "DISK_OK",
+    "temp": 51,
+    "device": "nvme0n1",
+    "fsType": "zfs",
+    "type": "CACHE",
+    "fsSize": 3906250000,
+    "fsFree": 1906250000,
+    "fsUsed": 2000000000
+   },
+   {
+    "name": "disk9",
+    "size": 1000,
+    "status": "DISK_DSBL",
+    "temp": 58,
+    "device": "sdz",
+    "fsType": "xfs",
+    "type": "CACHE",
+    "fsSize": null,
+    "fsFree": null,
+    "fsUsed": null
+   }
+  ],
+  "boot": {
+   "name": "flash",
+   "device": "sda",
+   "size": 31266648,
+   "fsSize": 31266648,
+   "fsFree": 30000000,
+   "fsUsed": 1266648,
+   "fsType": "vfat"
+  }
+ },
+ "docker": {
+  "containers": [
+   {
+    "id": "c1",
+    "names": [
+     "/jellyfin"
+    ],
+    "image": "jellyfin/jellyfin",
+    "state": "RUNNING",
+    "status": "Up 2 hours",
+    "autoStart": true,
+    "ports": [],
+    "created": 1700000000
+   },
+   {
+    "id": "c2",
+    "names": [
+     "/postgres"
+    ],
+    "image": "postgres:16",
+    "state": "EXITED",
+    "status": "Exited (0) 1 day ago",
+    "autoStart": false,
+    "ports": [],
+    "created": 1700000000
+   }
+  ]
+ },
+ "shares": [
+  {
+   "name": "data",
+   "size": 0,
+   "used": 2000000000,
+   "free": 1906250000,
+   "comment": "Pool share"
+  }
+ ],
+ "vars": {
+  "name": "NAS",
+  "version": "7.1.4"
+ },
+ "registration": {
+  "type": "Plus",
+  "state": "VALID"
+ }
+}
